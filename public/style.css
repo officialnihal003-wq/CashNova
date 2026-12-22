@@ -7,3 +7,17 @@
 @keyframes panelIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
 @keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .feature{animation:cardIn .35s ease both}.feature:nth-child(2){animation-delay:.04s}.feature:nth-child(3){animation-delay:.08s}.feature:nth-child(4){animation-delay:.12s}.feature:nth-child(5){animation-delay:.16s}.panel:not([hidden]){animation:panelIn .22s ease-out}.feature-toggle,.secondary{transition:transform .15s ease,background .2s ease,box-shadow .2s ease}.feature-toggle:active,.secondary:active{transform:scale(.96)}.feature-toggle:hover{background:#f4f9ff}.secondary:hover{box-shadow:0 4px 12px #183b5933}.teal .secondary{background:#159d8b;color:white} [hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Rotating color themes: one change every eight seconds */
+body{--accent:#168fe5;--accent2:#56c6fa;--page:#f1f8ff;--ink:#172d45;--soft:#d9efff;--edge:#dbeaff;background:var(--page);color:var(--ink);transition:background-color .8s ease,color .8s ease}
+body[data-theme="1"]{--accent:#8b45e8;--accent2:#c56cff;--page:#f7f0ff;--ink:#30204d;--soft:#eee0ff;--edge:#e8d7ff}
+body[data-theme="2"]{--accent:#e23d83;--accent2:#ff87ae;--page:#fff0f6;--ink:#512139;--soft:#ffe0ed;--edge:#ffd5e5}
+body[data-theme="3"]{--accent:#008d82;--accent2:#36d9a7;--page:#edfff9;--ink:#143c38;--soft:#d4f9ed;--edge:#c6f1e4}
+body[data-theme="4"]{--accent:#e46b19;--accent2:#ffb83d;--page:#fff6e9;--ink:#4a2d16;--soft:#ffe7c6;--edge:#ffdfb2}
+.balance,.mark{background:linear-gradient(125deg,var(--accent),var(--accent2));transition:background .8s ease}
+.avatar{background:var(--soft);color:var(--accent);transition:background-color .8s ease,color .8s ease}
+.feature{border-color:var(--edge);transition:border-color .8s ease,box-shadow .2s ease}
+.feature-toggle{transition:background-color .8s ease,transform .15s ease}
+.feature-toggle:hover{background:var(--soft)}
+.secondary{background:linear-gradient(115deg,var(--accent),var(--accent2))!important;color:#fff!important;box-shadow:0 5px 14px #0002;border-radius:14px;font-weight:700;min-height:44px}
+.feature .ico{box-shadow:0 3px 9px #0001}
