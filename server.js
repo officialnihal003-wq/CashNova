@@ -54,7 +54,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SECRET_KEY;
 async function db(path, options={}) {
   if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error("Database not configured");
-  const response = await fetch(SUPABASE_URL.replace(/\\/$/, "") + "/rest/v1/" + path, {
+  const response = await fetch((SUPABASE_URL.endsWith("/") ? SUPABASE_URL.slice(0,-1) : SUPABASE_URL) + "/rest/v1/" + path, {
     ...options, headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", ...(options.headers || {}) }
   });
   if (!response.ok) throw new Error("Database request failed (" + response.status + ")");
