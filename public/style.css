@@ -69,3 +69,13 @@ body{background:linear-gradient(145deg,#e4f5ff 0%,#f2eaff 42%,#ffe9f2 75%,#fff0d
 .feature-toggle:hover{background:#f5efff}
 .note a{color:#285ed1;font-weight:700;text-decoration:underline}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Sequential Link Share unlock cards */
+.link-step{padding:12px 0;border-top:1px solid #e8eef7}
+.link-step-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#2d4262}
+.step-state{font-size:10px;padding:4px 9px;border-radius:999px;background:#fff0d9;color:#9a5b08;font-weight:700}
+.step-state.is-unlocked{background:#e0f8ed;color:#087b4d}
+.link-step .secondary{display:block;width:100%;margin-top:10px}
+.link-open{display:block;text-align:center;text-decoration:none;border-radius:13px;padding:12px 14px;margin-top:10px;background:linear-gradient(110deg,#168fe5,#3974e8);color:white;font-size:12px;font-weight:700;box-shadow:0 5px 14px #168fe533;transition:transform .15s,box-shadow .2s}
+.link-open:active{transform:scale(.97)}
+.link-open[hidden]{display:none!important}
