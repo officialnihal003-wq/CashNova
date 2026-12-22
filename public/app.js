@@ -68,4 +68,4 @@ document.getElementById("unlockLinks").addEventListener("click",()=>showCashNova
 let themeIndex=0;
 function rotateTheme(){themeIndex=(themeIndex+1)%5;document.body.dataset.theme=String(themeIndex);}
 document.body.dataset.theme="0";
-setInterval(rotateTheme,8000);
+setInterval(rotateTheme,4500);
