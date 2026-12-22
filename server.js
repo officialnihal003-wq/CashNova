@@ -9,6 +9,7 @@ app.use(express.json({ limit: "256kb" }));
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const APP_URL = process.env.MINI_APP_URL || "https://cashnova-o6z4.onrender.com";
 const WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET || crypto.randomBytes(32).toString("hex");
+const OWNER_TELEGRAM_ID = process.env.OWNER_TELEGRAM_ID;
 const API = BOT_TOKEN ? `https://api.telegram.org/bot${BOT_TOKEN}` : null;
 
 async function telegram(method, body) {
@@ -57,6 +58,15 @@ app.post("/api/telegram/auth", (req, res) => {
     ok: true,
     user: { id: user.id, first_name: user.first_name || "", username: user.username || null }
   });
+});
+
+app.post("/api/admin/auth", (req, res) => {
+  const user = verifyInitData(req.body?.initData);
+  if (!user) return res.status(401).json({ ok: false, error: "Invalid or expired Telegram session" });
+  if (!OWNER_TELEGRAM_ID || String(user.id) !== String(OWNER_TELEGRAM_ID)) {
+    return res.status(403).json({ ok: false, error: "Owner access only" });
+  }
+  res.json({ ok: true, isOwner: true, user: { id: user.id, first_name: user.first_name || "", username: user.username || null } });
 });
 
 app.post("/api/telegram/webhook", async (req, res) => {
