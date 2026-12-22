@@ -2,3 +2,8 @@
 
 /* Reward actions */
 .feature-toggle:active,.secondary:active{transform:scale(.98)}.blue .secondary{background:#168fe5;color:white}.violet .secondary{background:#7757df;color:white}.teal .secondary{background:#159d8b;color:white}.orange .secondary{background:#e58b32;color:white}.pink .secondary{background:#dc6090;color:white}.secondary{font-size:12px;padding:12px 16px}.rate-row{font-size:12px}.rate-row b{font-size:12px}.note,.panel-text{font-size:11px}.panel{padding-left:18px;padding-right:18px}.feature-toggle:focus-visible,.secondary:focus-visible{outline:3px solid #182e48;outline-offset:2px}
+
+/* Motion feedback */
+@keyframes panelIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.feature{animation:cardIn .35s ease both}.feature:nth-child(2){animation-delay:.04s}.feature:nth-child(3){animation-delay:.08s}.feature:nth-child(4){animation-delay:.12s}.feature:nth-child(5){animation-delay:.16s}.panel:not([hidden]){animation:panelIn .22s ease-out}.feature-toggle,.secondary{transition:transform .15s ease,background .2s ease,box-shadow .2s ease}.feature-toggle:active,.secondary:active{transform:scale(.96)}.feature-toggle:hover{background:#f4f9ff}.secondary:hover{box-shadow:0 4px 12px #183b5933}.teal .secondary{background:#159d8b;color:white} [hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
