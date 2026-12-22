@@ -90,8 +90,10 @@ async function showCashNovaAd(buttonId,statusId,placement){
   adBusy=true;button.disabled=true;status.textContent="Loading ad…";
   try{
     const show=await waitForAdSdk();
-    const nonce=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/[^a-zA-Z0-9_-]/g,"").slice(0,80);
-    const ymid="u"+telegramId+"_"+Date.now()+"_"+nonce;
+    const startResponse=await fetch("/api/ad-start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
+    const startData=await startResponse.json();
+    if(!startResponse.ok||!startData.ok||!startData.ymid) throw new Error(startData.error||"Could not prepare a verified ad session");
+    const ymid=startData.ymid;
     const result=await show({ymid,requestVar:String(placement||"watch_ad").replace(/[^a-zA-Z0-9_.-]/g,"-").slice(0,40)});
     if(result?.reward_event_type==="non_valued"){
       status.textContent="Monetag checked this ad but marked it non-valued. No reward is due for this view.";
