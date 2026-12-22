@@ -64,3 +64,8 @@ async function showCashNovaAd(buttonId,statusId,placement){
 }
 document.getElementById("watchAd").addEventListener("click",()=>showCashNovaAd("watchAd","adStatus","usd-earning"));
 document.getElementById("unlockLinks").addEventListener("click",()=>showCashNovaAd("unlockLinks","linkStatus","group-link"));
+
+let themeIndex=0;
+function rotateTheme(){themeIndex=(themeIndex+1)%5;document.body.dataset.theme=String(themeIndex);}
+document.body.dataset.theme="0";
+setInterval(rotateTheme,8000);
