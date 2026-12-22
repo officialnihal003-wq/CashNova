@@ -21,3 +21,23 @@ body[data-theme="4"]{--accent:#e46b19;--accent2:#ffb83d;--page:#fff6e9;--ink:#4a
 .feature-toggle:hover{background:var(--soft)}
 .secondary{background:linear-gradient(115deg,var(--accent),var(--accent2))!important;color:#fff!important;box-shadow:0 5px 14px #0002;border-radius:14px;font-weight:700;min-height:44px}
 .feature .ico{box-shadow:0 3px 9px #0001}
+
+/* CashNova: bright sky-blue palette, with distinct action colors */
+body,body[data-theme="0"]{--accent:#168fe5;--accent2:#56c6fa;--page:#eff9ff;--ink:#173b5e;--soft:#d9f1ff;--edge:#c8e8ff}
+body[data-theme="1"]{--accent:#269fe8;--accent2:#87d9ff;--page:#eaf7ff;--ink:#17466b;--soft:#d3efff;--edge:#b9e4ff}
+body[data-theme="2"]{--accent:#468ff1;--accent2:#8bc9ff;--page:#f0f7ff;--ink:#20446b;--soft:#dfedff;--edge:#c9dfff}
+body[data-theme="3"]{--accent:#10a5e5;--accent2:#72dcff;--page:#eafaff;--ink:#164762;--soft:#d3f3ff;--edge:#b6eaff}
+body[data-theme="4"]{--accent:#3687e7;--accent2:#78c5ff;--page:#eef6ff;--ink:#21446c;--soft:#dcecff;--edge:#c4dfff}
+body{background:linear-gradient(160deg,var(--page),#f8fcff 70%,var(--soft));background-attachment:fixed}
+.brand p,.section-head p,.feature-copy small,.note,.panel-text,.rate-row,footer{color:#567894}
+.feature{background:linear-gradient(115deg,#fff,var(--page));box-shadow:0 6px 18px #3697d21a}
+.feature:nth-of-type(5n+1) .ico{background:#d8efff;color:#087bc5}
+.feature:nth-of-type(5n+2) .ico{background:#ffe8d5;color:#bf5b16}
+.feature:nth-of-type(5n+3) .ico{background:#f0e5ff;color:#8051cf}
+.feature:nth-of-type(5n+4) .ico{background:#ffe3f1;color:#c43f7e}
+.feature:nth-of-type(5n+5) .ico{background:#fff1c9;color:#a66a00}
+.feature .secondary{background:linear-gradient(115deg,#168fe5,#39b7f5)!important;color:#fff!important}
+.violet .secondary{background:linear-gradient(115deg,#8054dc,#a782f4)!important}
+.orange .secondary{background:linear-gradient(115deg,#d66a22,#f5a342)!important}
+.pink .secondary{background:linear-gradient(115deg,#d94687,#f47eae)!important}
+.teal .secondary{background:linear-gradient(115deg,#138fce,#4dc5f4)!important}
