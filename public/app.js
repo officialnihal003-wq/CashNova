@@ -47,20 +47,48 @@ async function loadWallet(){
 loadWallet();
 
 let adBusy=false;
+const adZone="12545119";
+const adCache=new Map();
+function newAdId(){
+  if(window.crypto?.randomUUID)return crypto.randomUUID();
+  if(window.crypto?.getRandomValues)return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+  throw new Error("Secure ad session unavailable. Open in Telegram.");
+}
+async function waitForAdSdk(){
+  for(let i=0;i<40;i++){
+    if(typeof window.show_12545119==="function")return window.show_12545119;
+    await new Promise(resolve=>setTimeout(resolve,250));
+  }
+  throw new Error("Monetag SDK could not load. Check your connection and reopen the app.");
+}
+async function preloadAd(placement){
+  if(adCache.has(placement))return adCache.get(placement);
+  const promise=(async()=>{
+    const show=await waitForAdSdk(),ymid=newAdId();
+    await show({type:"preload",ymid,requestVar:placement});
+    return {show,ymid};
+  })();
+  adCache.set(placement,promise);
+  try{return await promise;}catch(e){adCache.delete(placement);throw e;}
+}
 async function showCashNovaAd(buttonId,statusId,placement){
-  const button=document.getElementById(buttonId), status=document.getElementById(statusId);
+  const button=document.getElementById(buttonId),status=document.getElementById(statusId);
   if(adBusy)return;
   if(!tg?.initData){status.textContent="Open CashNova inside Telegram to watch ads.";return;}
-  if(typeof window.show_12545119!=="function"){status.textContent="Monetag SDK could not load. Reopen the mini app and try again.";return;}
   adBusy=true;button.disabled=true;status.textContent="Loading ad…";
   try{
-    const eventId=typeof crypto.randomUUID==="function"?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
-    const result=await window.show_12545119({ymid:eventId,requestVar:placement});
+    const {show,ymid}=await preloadAd(placement);
+    adCache.delete(placement);
+    status.textContent="Opening ad…";
+    const result=await show({type:"end",ymid,requestVar:placement});
     status.textContent=result?.reward_event_type==="valued"
-      ?"Ad view reported. Reward or link unlock awaits server verification and activation."
+      ?"Ad confirmed by Monetag. Reward awaits server verification."
       :"Ad closed without a confirmed rewarded view.";
-  }catch(e){status.textContent="Ad unavailable: "+(e?.message||"Please try again later.");}
-  finally{adBusy=false;button.disabled=false;}
+  }catch(e){
+    adCache.delete(placement);
+    const msg=String(e?.message||e||"");
+    status.textContent=/empty feed|no feed/i.test(msg)?"No ads available right now. Try again later.":"Ad unavailable: "+(msg||"Please try again later.");
+  }finally{adBusy=false;button.disabled=false;}
 }
 document.getElementById("watchAd").addEventListener("click",()=>showCashNovaAd("watchAd","adStatus","usd-earning"));
 document.getElementById("unlockLinks").addEventListener("click",()=>showCashNovaAd("unlockLinks","linkStatus","group-link"));
