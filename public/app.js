@@ -74,10 +74,10 @@ async function getServerAdStatus(ymid){
   return response.json();
 }
 async function waitForServerAdStatus(ymid){
-  for(let attempt=0;attempt<6;attempt++){
+  for(let attempt=0;attempt<20;attempt++){
     const result=await getServerAdStatus(ymid);
     if(result.status!=="pending") return result;
-    await new Promise(resolve=>setTimeout(resolve,1500));
+    await new Promise(resolve=>setTimeout(resolve,2000));
   }
   return {ok:true,status:"pending"};
 }
