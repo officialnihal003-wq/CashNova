@@ -1,5 +1,8 @@
-const tg=window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand();}
+// Telegram may launch the WebView before its SDK is available.
+const launchParams=new URLSearchParams(location.hash.slice(1));
+const signedLaunchData=launchParams.get("tgWebAppData")||"";
+const tg=window.Telegram?.WebApp || (signedLaunchData ? {initData:signedLaunchData} : null);
+if(tg){try{tg.ready?.();tg.expand?.();}catch(e){}}
 let audio;
 function tap(){
   try{
