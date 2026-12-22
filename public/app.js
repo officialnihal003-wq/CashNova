@@ -60,17 +60,54 @@ async function waitForAdSdk(){
   }
   throw new Error("Monetag SDK could not load. Check your connection and reopen the app.");
 }
+function getTelegramUserId(){
+  const direct=tg?.initDataUnsafe?.user?.id;
+  if(direct!==undefined && direct!==null) return String(direct);
+  try{
+    const user=JSON.parse(new URLSearchParams(tg?.initData||"").get("user")||"null");
+    return user?.id ? String(user.id) : "";
+  }catch(e){return "";}
+}
+async function getServerAdStatus(ymid){
+  const response=await fetch("/api/ad-status",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,ymid})});
+  if(!response.ok) throw new Error("Could not check provider verification");
+  return response.json();
+}
+async function waitForServerAdStatus(ymid){
+  for(let attempt=0;attempt<6;attempt++){
+    const result=await getServerAdStatus(ymid);
+    if(result.status!=="pending") return result;
+    await new Promise(resolve=>setTimeout(resolve,1500));
+  }
+  return {ok:true,status:"pending"};
+}
 async function showCashNovaAd(buttonId,statusId,placement){
   const button=document.getElementById(buttonId),status=document.getElementById(statusId);
   if(adBusy)return;
   if(!tg?.initData){status.textContent="Open the official bot in Telegram, then tap Open CashNova to watch ads.";return;}
+  const telegramId=getTelegramUserId();
+  if(!telegramId || !/^[0-9]{1,15}$/.test(telegramId)){status.textContent="Telegram user verification unavailable. Reopen CashNova from the bot.";return;}
   adBusy=true;button.disabled=true;status.textContent="Loading ad…";
   try{
     const show=await waitForAdSdk();
-    await show();
-    status.textContent="Ad completed. Reward pending provider verification.";
+    const nonce=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/[^a-zA-Z0-9_-]/g,"").slice(0,80);
+    const ymid="u"+telegramId+"_"+Date.now()+"_"+nonce;
+    const result=await show({ymid,requestVar:String(placement||"watch_ad").replace(/[^a-zA-Z0-9_.-]/g,"-").slice(0,40)});
+    if(result?.reward_event_type==="non_valued"){
+      status.textContent="Monetag checked this ad but marked it non-valued. No reward is due for this view.";
+      return;
+    }
+    status.textContent="Ad finished. Checking Monetag's server confirmation…";
+    const verified=await waitForServerAdStatus(ymid);
+    if(verified.status==="valued"){
+      status.textContent="Monetag verified this ad as valued. Verified event saved; wallet credit is not enabled yet.";
+    }else if(verified.status==="non_valued"){
+      status.textContent="Monetag marked this ad non-valued. No reward is due for this view.";
+    }else{
+      status.textContent="Ad completed. Reward pending provider verification. You can check again shortly.";
+    }
   }catch(e){
-    status.textContent="Ad unavailable: "+String(e?.message||e||"Please try again later.");
+    status.textContent="Ad unavailable or not verified: "+String(e?.message||e||"Please try again later.");
   }finally{adBusy=false;button.disabled=false;}
 }
 document.getElementById("watchAd").addEventListener("click",()=>showCashNovaAd("watchAd","adStatus","usd-earning"));
