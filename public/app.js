@@ -23,9 +23,9 @@ document.querySelectorAll(".feature-toggle").forEach(button=>{
   });
 });
 document.getElementById("submitGroup").addEventListener("click",()=>{document.getElementById("submitStatus").textContent="Group submissions are not enabled yet.";});
-document.getElementById("watchAd").addEventListener("click",()=>{document.getElementById("adStatus").textContent="Rewarded ads are not connected yet. No reward has been credited.";});
+
 document.getElementById("withdraw").addEventListener("click",()=>{document.getElementById("withdrawStatus").textContent="Withdrawals are not enabled yet. Minimum $5.00.";});
-document.getElementById("unlockLinks").addEventListener("click",()=>{document.getElementById("linkStatus").textContent="Watch a verified ad to unlock a group link. Ad provider is not connected yet.";});
+
 
 async function loadWallet(){
   if(!tg?.initData){document.getElementById("balanceUsd").textContent="Open in Telegram";return;}
@@ -40,3 +40,21 @@ async function loadWallet(){
   }catch(e){document.getElementById("balanceUsd").textContent="Unavailable";}
 }
 loadWallet();
+
+let adBusy=false;
+async function showCashNovaAd(buttonId,statusId,placement){
+  const button=document.getElementById(buttonId), status=document.getElementById(statusId);
+  if(adBusy)return;
+  if(!tg?.initData){status.textContent="Open CashNova inside Telegram to watch ads.";return;}
+  if(typeof window.show_12545119!=="function"){status.textContent="Ad SDK is loading or unavailable. Please try again.";return;}
+  adBusy=true;button.disabled=true;status.textContent="Loading ad…";
+  try{
+    const result=await window.show_12545119({ymid:crypto.randomUUID(),requestVar:placement});
+    status.textContent=result?.reward_event_type==="valued"
+      ?"Ad view reported. Reward or link unlock awaits server verification and activation."
+      :"Ad closed without a confirmed rewarded view.";
+  }catch(e){status.textContent="No ad available or ad failed. Please try again later.";}
+  finally{adBusy=false;button.disabled=false;}
+}
+document.getElementById("watchAd").addEventListener("click",()=>showCashNovaAd("watchAd","adStatus","usd-earning"));
+document.getElementById("unlockLinks").addEventListener("click",()=>showCashNovaAd("unlockLinks","linkStatus","group-link"));
