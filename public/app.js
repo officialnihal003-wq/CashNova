@@ -4,11 +4,16 @@ let audio;
 function tap(){
   try{
     const C=window.AudioContext||window.webkitAudioContext;
-    if(C){audio=audio||new C();if(audio.state==="suspended")audio.resume().catch(()=>{});
-      const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
-      o.type="sine";o.frequency.setValueAtTime(660,t);o.frequency.exponentialRampToValueAtTime(440,t+.07);
-      g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);
-      o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.1);
+    if(C){
+      audio=audio||new C(); if(audio.state==="suspended")audio.resume().catch(()=>{});
+      const t=audio.currentTime;
+      [660,880,1100].forEach((hz,i)=>{
+        const o=audio.createOscillator(),g=audio.createGain(),s=t+i*.035;
+        o.type="sine";o.frequency.setValueAtTime(hz,s);
+        g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(.055,s+.012);
+        g.gain.exponentialRampToValueAtTime(.001,s+.11);
+        o.connect(g);g.connect(audio.destination);o.start(s);o.stop(s+.12);
+      });
     }
     tg?.HapticFeedback?.impactOccurred("light");
   }catch(e){}
@@ -46,15 +51,15 @@ async function showCashNovaAd(buttonId,statusId,placement){
   const button=document.getElementById(buttonId), status=document.getElementById(statusId);
   if(adBusy)return;
   if(!tg?.initData){status.textContent="Open CashNova inside Telegram to watch ads.";return;}
-  if(typeof window.show_12545119!=="function"){status.textContent="Ad SDK is loading or unavailable. Please try again.";return;}
+  if(typeof window.show_12545119!=="function"){status.textContent="Monetag SDK could not load. Reopen the mini app and try again.";return;}
   adBusy=true;button.disabled=true;status.textContent="Loading ad…";
   try{
     const eventId=typeof crypto.randomUUID==="function"?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
-    const result=await window.show_12545119({type:"end",ymid:eventId,requestVar:placement});
+    const result=await window.show_12545119({ymid:eventId,requestVar:placement});
     status.textContent=result?.reward_event_type==="valued"
       ?"Ad view reported. Reward or link unlock awaits server verification and activation."
       :"Ad closed without a confirmed rewarded view.";
-  }catch(e){status.textContent="No ad available or ad failed. Please try again later.";}
+  }catch(e){status.textContent="Ad unavailable: "+(e?.message||"Please try again later.");}
   finally{adBusy=false;button.disabled=false;}
 }
 document.getElementById("watchAd").addEventListener("click",()=>showCashNovaAd("watchAd","adStatus","usd-earning"));
