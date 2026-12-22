@@ -16,7 +16,7 @@
   <main id="features">
     <article class="feature blue">
       <button class="feature-toggle" aria-expanded="false" aria-controls="usd-panel"><span class="ico">＄</span><span class="feature-copy"><b>USD Ad Earning</b><small>Watch eligible rewarded ads</small></span><span class="chev">⌄</span></button>
-      <div class="panel" id="usd-panel" hidden><h3>Ad reward details</h3><div class="rate-row"><span>1 verified ad</span><b>Rate set by owner</b></div><div class="rate-row"><span>2 verified ads</span><b>2 × approved rate</b></div><div class="rate-row"><span>Minimum withdrawal</span><b>$5.00 (proposed)</b></div><p class="note">Rewards are credited only after the ad provider confirms a valid rewarded view. The proposed $0.11 rate is not guaranteed and must be funded by actual revenue.</p></div>
+      <div class="panel" id="usd-panel" hidden><h3>Ad reward details</h3><div class="rate-row"><span>1 verified ad</span><b>$0.11 (proposed)</b></div><div class="rate-row"><span>2 verified ads</span><b>$0.22 (proposed)</b></div><button class="secondary" type="button" id="watchAd">Watch an ad</button><p class="note" id="adStatus">Ad provider not connected yet.</p><div class="rate-row"><span>Minimum withdrawal</span><b>$5.00</b></div><p class="note">Rewards are credited only after the ad provider confirms a valid rewarded view. The proposed $0.11 rate is not guaranteed and must be funded by actual revenue.</p></div>
     </article>
     <article class="feature violet">
       <button class="feature-toggle" aria-expanded="false" aria-controls="stars-panel"><span class="ico">★</span><span class="feature-copy"><b>Earn Telegram Stars</b><small>Collect Stars for eligible actions</small></span><span class="chev">⌄</span></button>
@@ -24,7 +24,7 @@
     </article>
     <article class="feature teal">
       <button class="feature-toggle" aria-expanded="false" aria-controls="links-panel"><span class="ico">↗</span><span class="feature-copy"><b>Link Share Groups</b><small>Browse links in fair rotation</small></span><span class="chev">⌄</span></button>
-      <div class="panel" id="links-panel" hidden><h3>How rotation works</h3><div class="rate-row"><span>First eligible view</span><b>Group link 1</b></div><div class="rate-row"><span>Next eligible view</span><b>Group link 2</b></div><div class="rate-row"><span>Following view</span><b>Next available link</b></div><p class="note">Production rotation must be assigned on the server to prevent repeated claims and abuse.</p></div>
+      <div class="panel" id="links-panel" hidden><h3>Link rewards</h3><div class="rate-row"><span>1 qualified referral</span><b>₹10 (proposed)</b></div><div class="rate-row"><span>First eligible view</span><b>Group link 1</b></div><div class="rate-row"><span>Next eligible view</span><b>Group link 2</b></div><div class="rate-row"><span>Following view</span><b>Next available link</b></div><p class="note">Production rotation must be assigned on the server to prevent repeated claims and abuse.</p></div>
     </article>
     <article class="feature orange">
       <button class="feature-toggle" aria-expanded="false" aria-controls="promote-panel"><span class="ico">⌁</span><span class="feature-copy"><b>Promote Your Group</b><small>Submit a Telegram group for review</small></span><span class="chev">⌄</span></button>
@@ -32,7 +32,7 @@
     </article>
     <article class="feature pink">
       <button class="feature-toggle" aria-expanded="false" aria-controls="profile-panel"><span class="ico">◉</span><span class="feature-copy"><b>My Wallet & Activity</b><small>Your rewards and withdrawal history</small></span><span class="chev">⌄</span></button>
-      <div class="panel" id="profile-panel" hidden><h3>Your account</h3><div class="rate-row"><span>USD balance</span><b>$0.00</b></div><div class="rate-row"><span>Stars balance</span><b>0</b></div><div class="rate-row"><span>Withdrawals</span><b>No records yet</b></div><p class="note">Personal balances must be loaded from a secure, authenticated backend.</p></div>
+      <div class="panel" id="profile-panel" hidden><h3>Your account</h3><div class="rate-row"><span>USD balance</span><b>$0.00</b></div><div class="rate-row"><span>Stars balance</span><b>0</b></div><div class="rate-row"><span>Withdrawals</span><b>No records yet</b></div><button class="secondary" type="button" id="withdraw">Withdraw</button><p class="note" id="withdrawStatus">Minimum $5.00. Payouts not enabled yet.</p><p class="note">Personal balances must be loaded from a secure, authenticated backend.</p></div>
     </article>
   </main>
   <footer>CashNova <span>•</span> Secure rewards experience</footer>
