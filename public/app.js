@@ -44,6 +44,7 @@ async function loadWallet(){
     document.getElementById("walletStars").textContent=String(w.wallet_stars);
   }catch(e){document.getElementById("balanceUsd").textContent="Unavailable";}
 }
+if(!tg?.initData){document.getElementById("telegramNotice").hidden=false;}
 loadWallet();
 
 let adBusy=false;
