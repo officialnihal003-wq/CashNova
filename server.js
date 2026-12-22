@@ -125,15 +125,22 @@ app.get("/api/monetag-postback", async (req,res) => {
   const price=Number(q.estimated_price);
   if(!Number.isFinite(price)||price<0) return res.sendStatus(400);
   try {
-    await db("cashnova_ad_events", {method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({
-      telegram_user_id:userId,provider:"monetag",provider_event_id:q.ymid,
-      ad_unit:q.zone_id,reward_amount:0,revenue_amount:price,verified:q.reward_event_type==="valued",
-      raw_payload:{event_type:q.event_type,reward_event_type:q.reward_event_type,ymid:q.ymid,request_var:typeof q.request_var==="string"?q.request_var.slice(0,100):"",sub_zone_id:typeof q.sub_zone_id==="string"?q.sub_zone_id.slice(0,30):""}
-    })});
-    console.log("[Monetag] impression stored:",q.reward_event_type,"zone:",q.zone_id);
+    const payload={event_type:q.event_type,reward_event_type:q.reward_event_type,ymid:q.ymid,request_var:typeof q.request_var==="string"?q.request_var.slice(0,100):"",sub_zone_id:typeof q.sub_zone_id==="string"?q.sub_zone_id.slice(0,30):""};
+    if(q.reward_event_type==="valued"){
+      const result=await db("rpc/cashnova_credit_monetag_ad",{method:"POST",body:JSON.stringify({
+        p_user_id:userId,p_ymid:q.ymid,p_estimated_price:price,p_raw_payload:payload
+      })});
+      console.log("[Monetag] valued reward processed:",JSON.stringify(result));
+    }else{
+      await db("cashnova_ad_events",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({
+        telegram_user_id:userId,provider:"monetag",provider_event_id:q.ymid,
+        ad_unit:q.zone_id,reward_amount:0,revenue_amount:price,verified:false,raw_payload:payload
+      })});
+      console.log("[Monetag] non-valued event recorded; no wallet reward");
+    }
     return res.sendStatus(200);
   } catch(e) {
-    console.error("[Monetag] postback storage failed:",e.message);
+    console.error("[Monetag] postback processing failed:",e.message);
     return res.sendStatus(503);
   }
 });
