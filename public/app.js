@@ -26,3 +26,17 @@ document.getElementById("submitGroup").addEventListener("click",()=>{document.ge
 document.getElementById("watchAd").addEventListener("click",()=>{document.getElementById("adStatus").textContent="Rewarded ads are not connected yet. No reward has been credited.";});
 document.getElementById("withdraw").addEventListener("click",()=>{document.getElementById("withdrawStatus").textContent="Withdrawals are not enabled yet. Minimum $5.00.";});
 document.getElementById("unlockLinks").addEventListener("click",()=>{document.getElementById("linkStatus").textContent="Watch a verified ad to unlock a group link. Ad provider is not connected yet.";});
+
+async function loadWallet(){
+  if(!tg?.initData){document.getElementById("balanceUsd").textContent="Open in Telegram";return;}
+  try{
+    const response=await fetch("/api/wallet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
+    const data=await response.json();if(!response.ok||!data.ok)throw new Error("Wallet unavailable");
+    const w=data.wallet, usd="$"+Number(w.wallet_usd).toFixed(2);
+    document.getElementById("balanceUsd").textContent=usd;
+    document.getElementById("walletUsd").textContent=usd;
+    document.getElementById("walletInr").textContent="₹"+Number(w.wallet_inr).toFixed(2);
+    document.getElementById("walletStars").textContent=String(w.wallet_stars);
+  }catch(e){document.getElementById("balanceUsd").textContent="Unavailable";}
+}
+loadWallet();
