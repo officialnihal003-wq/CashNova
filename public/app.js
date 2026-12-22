@@ -49,7 +49,8 @@ async function showCashNovaAd(buttonId,statusId,placement){
   if(typeof window.show_12545119!=="function"){status.textContent="Ad SDK is loading or unavailable. Please try again.";return;}
   adBusy=true;button.disabled=true;status.textContent="Loading ad…";
   try{
-    const result=await window.show_12545119({ymid:crypto.randomUUID(),requestVar:placement});
+    const eventId=typeof crypto.randomUUID==="function"?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+    const result=await window.show_12545119({type:"end",ymid:eventId,requestVar:placement});
     status.textContent=result?.reward_event_type==="valued"
       ?"Ad view reported. Reward or link unlock awaits server verification and activation."
       :"Ad closed without a confirmed rewarded view.";
