@@ -49,6 +49,33 @@ function verifyInitData(initData) {
   }
 }
 
+
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_KEY = process.env.SUPABASE_SECRET_KEY;
+async function db(path, options={}) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error("Database not configured");
+  const response = await fetch(SUPABASE_URL.replace(/\\/$/, "") + "/rest/v1/" + path, {
+    ...options, headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", ...(options.headers || {}) }
+  });
+  if (!response.ok) throw new Error("Database request failed (" + response.status + ")");
+  const body = await response.text();
+  return body ? JSON.parse(body) : null;
+}
+app.post("/api/wallet", async (req,res) => {
+  const user = verifyInitData(req.body?.initData);
+  if (!user) return res.status(401).json({ok:false,error:"Open CashNova in Telegram"});
+  try {
+    const id=String(user.id);
+    await db("cashnova_users?on_conflict=telegram_user_id", {
+      method:"POST", headers:{Prefer:"resolution=ignore-duplicates,return=minimal"},
+      body:JSON.stringify({telegram_user_id:id,username:user.username||null,first_name:user.first_name||"",referral_code:crypto.randomBytes(12).toString("hex")})
+    });
+    const rows=await db("cashnova_users?telegram_user_id=eq."+id+"&select=wallet_usd,wallet_inr,wallet_stars,referral_code");
+    if(!rows?.length) throw new Error("Wallet unavailable");
+    res.json({ok:true,wallet:rows[0]});
+  } catch(e) { console.error("Wallet:",e.message);res.status(503).json({ok:false,error:"Wallet unavailable"}); }
+});
+
 app.get("/health", (_req, res) => res.json({ ok: true, app: "CashNova", botConfigured: Boolean(BOT_TOKEN) }));
 
 app.post("/api/telegram/auth", (req, res) => {
