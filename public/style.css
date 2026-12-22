@@ -79,3 +79,13 @@ body{background:linear-gradient(145deg,#e4f5ff 0%,#f2eaff 42%,#ffe9f2 75%,#fff0d
 .link-open{display:block;text-align:center;text-decoration:none;border-radius:13px;padding:12px 14px;margin-top:10px;background:linear-gradient(110deg,#168fe5,#3974e8);color:white;font-size:12px;font-weight:700;box-shadow:0 5px 14px #168fe533;transition:transform .15s,box-shadow .2s}
 .link-open:active{transform:scale(.97)}
 .link-open[hidden]{display:none!important}
+
+
+/* Withdraw shortcut directly below the balance card */
+.balance-withdraw{width:100%;display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:14px 16px;border:1px solid #a9e7c1;border-radius:17px;background:linear-gradient(110deg,#e4f9ec,#f2fff6);color:#08783d;text-align:left;font-family:inherit;cursor:pointer;box-shadow:0 6px 16px #16a34a1c;transition:transform .15s ease,box-shadow .2s ease}
+.balance-withdraw b{display:block;font-size:14px;font-weight:800;letter-spacing:.1px;color:#08783d}
+.balance-withdraw small{display:block;margin-top:3px;font-size:10px;font-weight:600;color:#23834f}
+.withdraw-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:#c9f1d8;color:#08783d;font-size:22px;font-weight:800;flex:none}
+.withdraw-arrow{margin-left:auto;font-size:25px;font-weight:800;color:#168348}
+.balance-withdraw:active{transform:scale(.98)}
+.balance-withdraw:focus-visible{outline:3px solid #08783d;outline-offset:3px}
