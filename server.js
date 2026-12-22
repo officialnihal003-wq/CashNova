@@ -145,6 +145,23 @@ app.get("/api/monetag-postback", async (req,res) => {
   }
 });
 
+app.post("/api/link-share/progress", async (req,res) => {
+  const user=verifyInitData(req.body?.initData);
+  if(!user) return res.status(401).json({ok:false,error:"Open CashNova in Telegram"});
+  const stages=["link-share-group-1","link-share-group-2","link-share-whatsapp","link-share-telegram","link-share-updates"];
+  try {
+    const progress={};
+    for(const stage of stages){
+      const rows=await db("cashnova_ad_events?telegram_user_id=eq."+String(user.id)+"&provider=eq.monetag&verified=eq.true&raw_payload->>request_var=eq."+encodeURIComponent(stage)+"&select=provider_event_id&limit=1");
+      progress[stage]=Boolean(rows?.length);
+    }
+    return res.json({ok:true,progress});
+  } catch(e) {
+    console.error("[Link Share] progress lookup failed:",e.message);
+    return res.status(503).json({ok:false,error:"Link Share progress unavailable"});
+  }
+});
+
 app.post("/api/ad-status", async (req,res) => {
   const user=verifyInitData(req.body?.initData);
   const ymid=typeof req.body?.ymid==="string"?req.body.ymid:"";
