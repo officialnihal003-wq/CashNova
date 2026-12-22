@@ -97,24 +97,65 @@ async function showCashNovaAd(buttonId,statusId,placement){
     const result=await show({ymid,requestVar:String(placement||"watch_ad").replace(/[^a-zA-Z0-9_.-]/g,"-").slice(0,40)});
     if(result?.reward_event_type==="non_valued"){
       status.textContent="Monetag checked this ad but marked it non-valued. No reward is due for this view.";
-      return;
+      return "non_valued";
     }
     status.textContent="Ad finished. Checking Monetag's server confirmation…";
     const verified=await waitForServerAdStatus(ymid);
     if(verified.status==="valued"){
       await loadWallet();
-      status.textContent="Reward credited: $0.11 (about ₹10). Your wallet has been updated.";
+      status.textContent="Ad verified by Monetag. Your link unlock is being updated.";
+      return "valued";
     }else if(verified.status==="non_valued"){
       status.textContent="Monetag marked this ad non-valued. No reward is due for this view.";
     }else{
       status.textContent="Ad completed. Reward pending provider verification. You can check again shortly.";
+      return "pending";
     }
   }catch(e){
     status.textContent="Ad unavailable or not verified: "+String(e?.message||e||"Please try again later.");
+    return "error";
   }finally{adBusy=false;button.disabled=false;}
 }
 document.getElementById("watchAd").addEventListener("click",()=>showCashNovaAd("watchAd","adStatus","usd-earning"));
-document.getElementById("unlockLinks").addEventListener("click",()=>showCashNovaAd("unlockLinks","linkStatus","group-link"));
+const linkStages=[
+  {key:"link-share-group-1",step:"group-1",button:"ad-group-1",status:"status-group-1",open:"open-group-1"},
+  {key:"link-share-group-2",step:"group-2",button:"ad-group-2",status:"status-group-2",open:"open-group-2"},
+  {key:"link-share-whatsapp",step:"whatsapp",button:"ad-whatsapp",status:"status-whatsapp",open:"open-whatsapp"},
+  {key:"link-share-telegram",step:"telegram",button:"ad-telegram",status:"status-telegram",open:"open-telegram"},
+  {key:"link-share-updates",step:"updates",button:"ad-updates",status:"status-updates",open:"open-updates"}
+];
+async function refreshLinkShareProgress(){
+  if(!tg?.initData)return;
+  try{
+    const response=await fetch("/api/link-share/progress",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
+    const data=await response.json();
+    if(!response.ok||!data.ok)throw new Error(data.error||"Progress unavailable");
+    let previousUnlocked=true;
+    linkStages.forEach(stage=>{
+      const unlocked=Boolean(data.progress?.[stage.key]);
+      const step=document.getElementById("step-"+stage.step);
+      const adButton=document.getElementById(stage.button);
+      const openButton=document.getElementById(stage.open);
+      const state=document.getElementById("state-"+stage.step);
+      const status=document.getElementById(stage.status);
+      step.hidden=!previousUnlocked;
+      adButton.hidden=unlocked;
+      openButton.hidden=!unlocked;
+      state.textContent=unlocked?"Unlocked":"Locked";
+      state.classList.toggle("is-unlocked",unlocked);
+      if(unlocked)status.textContent="Verified ad complete. Tap the button below to open your link.";
+      previousUnlocked=unlocked;
+    });
+    document.getElementById("linkStatus").textContent="Progress synced securely. Each link needs one verified ad.";
+  }catch(e){document.getElementById("linkStatus").textContent="Could not sync unlock progress. Please try again.";}
+}
+linkStages.forEach(stage=>{
+  document.getElementById(stage.button).addEventListener("click",async()=>{
+    const outcome=await showCashNovaAd(stage.button,stage.status,stage.key);
+    if(outcome==="valued")await refreshLinkShareProgress();
+  });
+});
+refreshLinkShareProgress();
 
 let themeIndex=0;
 function rotateTheme(){themeIndex=(themeIndex+1)%5;document.body.dataset.theme=String(themeIndex);}
