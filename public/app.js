@@ -102,7 +102,8 @@ async function showCashNovaAd(buttonId,statusId,placement){
     status.textContent="Ad finished. Checking Monetag's server confirmation…";
     const verified=await waitForServerAdStatus(ymid);
     if(verified.status==="valued"){
-      status.textContent="Monetag verified this ad as valued. Verified event saved; wallet credit is not enabled yet.";
+      await loadWallet();
+      status.textContent="Reward credited: $0.11 (about ₹10). Your wallet has been updated.";
     }else if(verified.status==="non_valued"){
       status.textContent="Monetag marked this ad non-valued. No reward is due for this view.";
     }else{
