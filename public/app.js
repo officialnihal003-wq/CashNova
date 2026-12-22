@@ -33,7 +33,16 @@ document.querySelectorAll(".feature-toggle").forEach(button=>{
 });
 document.getElementById("submitGroup").addEventListener("click",()=>{document.getElementById("submitStatus").textContent="Group submissions are not enabled yet.";});
 
-document.getElementById("withdraw").addEventListener("click",()=>{document.getElementById("withdrawStatus").textContent="Withdrawals are not enabled yet. Minimum $5.00.";});
+function openWithdrawPanel(){
+  const button=document.querySelector('[aria-controls="profile-panel"]');
+  const panel=document.getElementById("profile-panel");
+  document.querySelectorAll(".feature-toggle").forEach(b=>{b.setAttribute("aria-expanded","false");document.getElementById(b.getAttribute("aria-controls")).hidden=true;});
+  button.setAttribute("aria-expanded","true");panel.hidden=false;
+  document.getElementById("withdrawStatus").textContent="Withdrawal requests are not enabled yet. Your balance is safe; payout setup is still pending.";
+  document.getElementById("profile-panel").scrollIntoView({behavior:"smooth",block:"center"});
+}
+document.getElementById("withdraw").addEventListener("click",openWithdrawPanel);
+document.getElementById("balanceWithdraw").addEventListener("click",openWithdrawPanel);
 
 
 async function loadWallet(){
