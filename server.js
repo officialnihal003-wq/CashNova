@@ -76,6 +76,30 @@ app.post("/api/wallet", async (req,res) => {
   } catch(e) { console.error("Wallet:",e.message);res.status(503).json({ok:false,error:"Wallet unavailable"}); }
 });
 
+
+ // Monetag server-to-server callback. Recording only; no automatic cash credit.
+ app.get("/api/monetag-postback", async (req,res) => {
+   const secret=process.env.MONETAG_POSTBACK_SECRET;
+   const supplied=typeof req.query.secret==="string"?req.query.secret:"";
+   if(!secret || Buffer.byteLength(secret)!==Buffer.byteLength(supplied) ||
+      !crypto.timingSafeEqual(Buffer.from(secret),Buffer.from(supplied))) return res.sendStatus(403);
+   const q=req.query;
+   if(q.zone_id!=="12545119" || !["impression","click"].includes(q.event_type) ||
+      !["valued","non_valued"].includes(q.reward_event_type) ||
+      typeof q.ymid!=="string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(q.ymid) ||
+      typeof q.telegram_id!=="string" || !/^[0-9]{1,15}$/.test(q.telegram_id)) return res.sendStatus(400);
+   const price=Number(q.estimated_price);
+   if(!Number.isFinite(price)||price<0) return res.sendStatus(400);
+   try {
+     await db("cashnova_ad_events", {method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({
+       telegram_user_id:q.telegram_id,provider:"monetag",provider_event_id:q.ymid,
+       ad_unit:q.zone_id,reward_amount:0,revenue_amount:price,verified:q.reward_event_type==="valued",
+       raw_payload:{event_type:q.event_type,reward_event_type:q.reward_event_type,request_var:typeof q.request_var==="string"?q.request_var.slice(0,100):"",sub_zone_id:typeof q.sub_zone_id==="string"?q.sub_zone_id.slice(0,30):""}
+     })});
+     return res.sendStatus(200);
+   } catch(e) { console.error("Monetag postback storage failed"); return res.sendStatus(503); }
+ });
+
 app.get("/health", (_req, res) => res.json({ ok: true, app: "CashNova", botConfigured: Boolean(BOT_TOKEN) }));
 
 app.post("/api/telegram/auth", (req, res) => {
