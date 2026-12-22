@@ -41,3 +41,31 @@ body{background:linear-gradient(160deg,var(--page),#f8fcff 70%,var(--soft));back
 .orange .secondary{background:linear-gradient(115deg,#d66a22,#f5a342)!important}
 .pink .secondary{background:linear-gradient(115deg,#d94687,#f47eae)!important}
 .teal .secondary{background:linear-gradient(115deg,#138fce,#4dc5f4)!important}
+
+/* Colorful CashNova motion edition */
+body{background:linear-gradient(145deg,#e4f5ff 0%,#f2eaff 42%,#ffe9f2 75%,#fff0d9 100%);background-size:300% 300%;animation:aurora 14s ease infinite;color:#25345a}
+@keyframes aurora{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.app{animation:openApp .65s cubic-bezier(.2,.8,.2,1) both}
+@keyframes openApp{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.brand h1{font-weight:800;letter-spacing:-.8px;background:linear-gradient(90deg,#1769db,#8a36d7,#dc397e);background-clip:text;-webkit-text-fill-color:transparent}
+.section-head h2{font-weight:800;letter-spacing:-.5px;color:#343260}
+.feature{background:rgba(255,255,255,.92);border:1px solid #fff;box-shadow:0 6px 20px #6c55ad20}
+.feature-copy b{font-size:15px;font-weight:750;letter-spacing:-.25px;color:#30305c}
+.feature-copy small{font-size:11px;color:#65718a}
+.feature.blue{border-left:5px solid #299ff4}.feature.violet{border-left:5px solid #9855e8}.feature.teal{border-left:5px solid #eb579b}.feature.orange{border-left:5px solid #f49a37}.feature.pink{border-left:5px solid #ec5082}
+.blue .ico{background:linear-gradient(135deg,#d2efff,#a9d9ff);color:#146bc4}
+.violet .ico{background:linear-gradient(135deg,#e9d7ff,#c9b2ff);color:#7434c8}
+.teal .ico{background:linear-gradient(135deg,#ffe0f1,#ffc0df);color:#c93479}
+.orange .ico{background:linear-gradient(135deg,#fff0c7,#ffc77c);color:#b9580d}
+.pink .ico{background:linear-gradient(135deg,#ffdce9,#ffabc8);color:#b92d68}
+.feature .secondary{background:linear-gradient(110deg,#168fe5,#3974e8)!important;transition:transform .15s,box-shadow .2s}
+.violet .secondary{background:linear-gradient(110deg,#7540d4,#ad56e8)!important}
+.teal .secondary{background:linear-gradient(110deg,#d83e87,#f27baf)!important}
+.orange .secondary{background:linear-gradient(110deg,#e97821,#f7ac36)!important}
+.pink .secondary{background:linear-gradient(110deg,#d93b79,#ee668f)!important}
+.balance{background:linear-gradient(120deg,#258fe9,#7058e4 65%,#aa56df);box-shadow:0 12px 25px #7058e43b}
+.feature-toggle:active,.secondary:active{transform:scale(.95)}
+.feature-toggle,.secondary{transition:transform .15s ease,box-shadow .2s ease,background .2s ease}
+.feature-toggle:hover{background:#f5efff}
+.note a{color:#285ed1;font-weight:700;text-decoration:underline}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
