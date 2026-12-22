@@ -1,8 +1,112 @@
 const express = require("express");
 const path = require("path");
+const crypto = require("crypto");
+
 const app = express();
-app.use(express.json());
+app.set("trust proxy", 1);
+app.use(express.json({ limit: "256kb" }));
+
+const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+const APP_URL = process.env.MINI_APP_URL || "https://cashnova-o6z4.onrender.com";
+const WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET || crypto.randomBytes(32).toString("hex");
+const API = BOT_TOKEN ? `https://api.telegram.org/bot${BOT_TOKEN}` : null;
+
+async function telegram(method, body) {
+  if (!API) throw new Error("TELEGRAM_BOT_TOKEN is not configured");
+  const response = await fetch(`${API}/${method}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const data = await response.json();
+  if (!response.ok || !data.ok) throw new Error(data.description || `Telegram API ${method} failed`);
+  return data.result;
+}
+
+function verifyInitData(initData) {
+  if (!BOT_TOKEN || typeof initData !== "string" || !initData) return null;
+  const params = new URLSearchParams(initData);
+  const hash = params.get("hash");
+  if (!hash) return null;
+  params.delete("hash");
+  const dataCheckString = [...params.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, value]) => `${key}=${value}`)
+    .join("\n");
+  const secretKey = crypto.createHmac("sha256", "WebAppData").update(BOT_TOKEN).digest();
+  const calculated = crypto.createHmac("sha256", secretKey).update(dataCheckString).digest("hex");
+  const a = Buffer.from(calculated, "hex");
+  const b = Buffer.from(hash, "hex");
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  const authDate = Number(params.get("auth_date"));
+  if (!Number.isFinite(authDate) || Math.abs(Date.now() / 1000 - authDate) > 86400) return null;
+  try {
+    const user = JSON.parse(params.get("user") || "null");
+    return user && Number.isSafeInteger(user.id) ? user : null;
+  } catch {
+    return null;
+  }
+}
+
+app.get("/health", (_req, res) => res.json({ ok: true, app: "CashNova", botConfigured: Boolean(BOT_TOKEN) }));
+
+app.post("/api/telegram/auth", (req, res) => {
+  const user = verifyInitData(req.body?.initData);
+  if (!user) return res.status(401).json({ ok: false, error: "Invalid or expired Telegram session" });
+  res.json({
+    ok: true,
+    user: { id: user.id, first_name: user.first_name || "", username: user.username || null }
+  });
+});
+
+app.post("/api/telegram/webhook", async (req, res) => {
+  if (req.get("X-Telegram-Bot-Api-Secret-Token") !== WEBHOOK_SECRET) {
+    return res.sendStatus(401);
+  }
+  res.sendStatus(200);
+  const message = req.body?.message;
+  const chatId = message?.chat?.id;
+  const text = message?.text || "";
+  if (chatId && text.startsWith("/start")) {
+    try {
+      await telegram("sendMessage", {
+        chat_id: chatId,
+        text: "Welcome to CashNova!\n\nOpen the app to explore rewards, Telegram Stars, group sharing and your wallet. Rewards are credited only after verified actions.",
+        reply_markup: {
+          inline_keyboard: [[{ text: "🚀 Open CashNova", web_app: { url: APP_URL } }]]
+        }
+      });
+    } catch (error) {
+      console.error("Telegram reply failed:", error.message);
+    }
+  }
+});
+
 app.use(express.static(path.join(__dirname, "public")));
-app.get("/health", (_req, res) => res.json({ ok: true, app: "CashNova" }));
+
 const port = process.env.PORT || 3000;
-app.listen(port, "0.0.0.0", () => console.log(`CashNova running on ${port}`));
+app.listen(port, "0.0.0.0", async () => {
+  console.log(`CashNova running on ${port}`);
+  if (!BOT_TOKEN) {
+    console.error("Telegram bot is not connected: TELEGRAM_BOT_TOKEN missing");
+    return;
+  }
+  try {
+    const webhookUrl = `${APP_URL.replace(/\/$/, "")}/api/telegram/webhook`;
+    await telegram("setWebhook", {
+      url: webhookUrl,
+      secret_token: WEBHOOK_SECRET,
+      allowed_updates: ["message"]
+    });
+    await telegram("setChatMenuButton", {
+      menu_button: {
+        type: "web_app",
+        text: "Open CashNova",
+        web_app: { url: APP_URL }
+      }
+    });
+    console.log("Telegram webhook and Mini App menu button configured");
+  } catch (error) {
+    console.error("Telegram setup failed:", error.message);
+  }
+});
