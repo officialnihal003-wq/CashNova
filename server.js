@@ -77,6 +77,30 @@ app.post("/api/wallet", async (req,res) => {
 });
 
 
+function makeAdYmid(userId) {
+  const secret=process.env.MONETAG_POSTBACK_SECRET;
+  if(!secret) throw new Error("MONETAG_POSTBACK_SECRET is not configured");
+  const nonce=crypto.randomBytes(12).toString("hex");
+  const base="u"+String(userId)+"_"+nonce;
+  const signature=crypto.createHmac("sha256",secret).update(base).digest("hex").slice(0,32);
+  return base+"_"+signature;
+}
+function readAdYmid(value) {
+  const secret=process.env.MONETAG_POSTBACK_SECRET;
+  const match=typeof value==="string"?value.match(/^u([0-9]{1,15})_([a-f0-9]{24})_([a-f0-9]{32})$/):null;
+  if(!secret || !match) return null;
+  const base="u"+match[1]+"_"+match[2];
+  const expected=crypto.createHmac("sha256",secret).update(base).digest("hex").slice(0,32);
+  const a=Buffer.from(expected),b=Buffer.from(match[3]);
+  return a.length===b.length && crypto.timingSafeEqual(a,b) ? match[1] : null;
+}
+app.post("/api/ad-start", (req,res) => {
+  const user=verifyInitData(req.body?.initData);
+  if(!user) return res.status(401).json({ok:false,error:"Open CashNova in Telegram"});
+  try { return res.json({ok:true,ymid:makeAdYmid(user.id)}); }
+  catch(e) { return res.status(503).json({ok:false,error:"Ad verification is not configured"}); }
+});
+
 // Monetag server-to-server callback. The user ID is embedded in the server-validated ymid
 // so the callback still works when Monetag cannot populate its optional telegram_id macro.
 app.get("/api/monetag-postback", async (req,res) => {
@@ -88,13 +112,12 @@ app.get("/api/monetag-postback", async (req,res) => {
     return res.sendStatus(403);
   }
   const q=req.query;
-  const match=typeof q.ymid==="string" ? q.ymid.match(/^u([0-9]{1,15})_([a-zA-Z0-9_-]{8,100})$/) : null;
+  const userId=readAdYmid(q.ymid);
   if(q.zone_id!=="12545119" || q.event_type!=="impression" ||
-     !["valued","non_valued"].includes(q.reward_event_type) || !match) {
+     !["valued","non_valued"].includes(q.reward_event_type) || !userId) {
     console.warn("[Monetag] rejected postback: invalid event parameters");
     return res.sendStatus(400);
   }
-  const userId=match[1];
   if(typeof q.telegram_id==="string" && q.telegram_id!=="" && q.telegram_id!==userId) {
     console.warn("[Monetag] rejected postback: Telegram ID mismatch");
     return res.sendStatus(400);
@@ -119,7 +142,7 @@ app.post("/api/ad-status", async (req,res) => {
   const user=verifyInitData(req.body?.initData);
   const ymid=typeof req.body?.ymid==="string"?req.body.ymid:"";
   if(!user) return res.status(401).json({ok:false,error:"Open CashNova in Telegram"});
-  if(!new RegExp("^u"+String(user.id)+"_[a-zA-Z0-9_-]{8,100}$").test(ymid)) return res.status(400).json({ok:false,error:"Invalid ad reference"});
+  if(readAdYmid(ymid)!==String(user.id)) return res.status(400).json({ok:false,error:"Invalid ad reference"});
   try {
     const rows=await db("cashnova_ad_events?provider=eq.monetag&provider_event_id=eq."+encodeURIComponent(ymid)+"&telegram_user_id=eq."+String(user.id)+"&select=verified,revenue_amount,raw_payload,created_at&limit=1");
     if(!rows?.length) return res.json({ok:true,status:"pending"});
