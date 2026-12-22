@@ -74,13 +74,13 @@ async function preloadAd(placement){
 async function showCashNovaAd(buttonId,statusId,placement){
   const button=document.getElementById(buttonId),status=document.getElementById(statusId);
   if(adBusy)return;
-  if(!tg?.initData){status.textContent="Open CashNova inside Telegram to watch ads.";return;}
+  if(!tg?.initData){status.textContent="Open the official bot in Telegram, then tap Open CashNova to watch ads."; const link=document.createElement("a");link.href="https://t.me/TheCashNovaBot";link.textContent=" Open CashNova Bot ↗";link.target="_blank";link.rel="noopener";status.appendChild(link);return;}
   adBusy=true;button.disabled=true;status.textContent="Loading ad…";
   try{
     const {show,ymid}=await preloadAd(placement);
     adCache.delete(placement);
     status.textContent="Opening ad…";
-    const result=await show({type:"end",ymid,requestVar:placement});
+    const result=await show({ymid,requestVar:placement});
     status.textContent=result?.reward_event_type==="valued"
       ?"Ad confirmed by Monetag. Reward awaits server verification."
       :"Ad closed without a confirmed rewarded view.";
