@@ -77,28 +77,59 @@ app.post("/api/wallet", async (req,res) => {
 });
 
 
- // Monetag server-to-server callback. Recording only; no automatic cash credit.
- app.get("/api/monetag-postback", async (req,res) => {
-   const secret=process.env.MONETAG_POSTBACK_SECRET;
-   const supplied=typeof req.query.secret==="string"?req.query.secret:"";
-   if(!secret || Buffer.byteLength(secret)!==Buffer.byteLength(supplied) ||
-      !crypto.timingSafeEqual(Buffer.from(secret),Buffer.from(supplied))) return res.sendStatus(403);
-   const q=req.query;
-   if(q.zone_id!=="12545119" || !["impression","click"].includes(q.event_type) ||
-      !["valued","non_valued"].includes(q.reward_event_type) ||
-      typeof q.ymid!=="string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(q.ymid) ||
-      typeof q.telegram_id!=="string" || !/^[0-9]{1,15}$/.test(q.telegram_id)) return res.sendStatus(400);
-   const price=Number(q.estimated_price);
-   if(!Number.isFinite(price)||price<0) return res.sendStatus(400);
-   try {
-     await db("cashnova_ad_events", {method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({
-       telegram_user_id:q.telegram_id,provider:"monetag",provider_event_id:q.ymid,
-       ad_unit:q.zone_id,reward_amount:0,revenue_amount:price,verified:q.reward_event_type==="valued",
-       raw_payload:{event_type:q.event_type,reward_event_type:q.reward_event_type,request_var:typeof q.request_var==="string"?q.request_var.slice(0,100):"",sub_zone_id:typeof q.sub_zone_id==="string"?q.sub_zone_id.slice(0,30):""}
-     })});
-     return res.sendStatus(200);
-   } catch(e) { console.error("Monetag postback storage failed"); return res.sendStatus(503); }
- });
+// Monetag server-to-server callback. The user ID is embedded in the server-validated ymid
+// so the callback still works when Monetag cannot populate its optional telegram_id macro.
+app.get("/api/monetag-postback", async (req,res) => {
+  const secret=process.env.MONETAG_POSTBACK_SECRET;
+  const supplied=typeof req.query.secret==="string"?req.query.secret:"";
+  if(!secret || Buffer.byteLength(secret)!==Buffer.byteLength(supplied) ||
+     !crypto.timingSafeEqual(Buffer.from(secret),Buffer.from(supplied))) {
+    console.warn("[Monetag] rejected postback: invalid secret");
+    return res.sendStatus(403);
+  }
+  const q=req.query;
+  const match=typeof q.ymid==="string" ? q.ymid.match(/^u([0-9]{1,15})_([a-zA-Z0-9_-]{8,100})$/) : null;
+  if(q.zone_id!=="12545119" || q.event_type!=="impression" ||
+     !["valued","non_valued"].includes(q.reward_event_type) || !match) {
+    console.warn("[Monetag] rejected postback: invalid event parameters");
+    return res.sendStatus(400);
+  }
+  const userId=match[1];
+  if(typeof q.telegram_id==="string" && q.telegram_id!=="" && q.telegram_id!==userId) {
+    console.warn("[Monetag] rejected postback: Telegram ID mismatch");
+    return res.sendStatus(400);
+  }
+  const price=Number(q.estimated_price);
+  if(!Number.isFinite(price)||price<0) return res.sendStatus(400);
+  try {
+    await db("cashnova_ad_events", {method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({
+      telegram_user_id:userId,provider:"monetag",provider_event_id:q.ymid,
+      ad_unit:q.zone_id,reward_amount:0,revenue_amount:price,verified:q.reward_event_type==="valued",
+      raw_payload:{event_type:q.event_type,reward_event_type:q.reward_event_type,ymid:q.ymid,request_var:typeof q.request_var==="string"?q.request_var.slice(0,100):"",sub_zone_id:typeof q.sub_zone_id==="string"?q.sub_zone_id.slice(0,30):""}
+    })});
+    console.log("[Monetag] impression stored:",q.reward_event_type,"zone:",q.zone_id);
+    return res.sendStatus(200);
+  } catch(e) {
+    console.error("[Monetag] postback storage failed:",e.message);
+    return res.sendStatus(503);
+  }
+});
+
+app.post("/api/ad-status", async (req,res) => {
+  const user=verifyInitData(req.body?.initData);
+  const ymid=typeof req.body?.ymid==="string"?req.body.ymid:"";
+  if(!user) return res.status(401).json({ok:false,error:"Open CashNova in Telegram"});
+  if(!new RegExp("^u"+String(user.id)+"_[a-zA-Z0-9_-]{8,100}$").test(ymid)) return res.status(400).json({ok:false,error:"Invalid ad reference"});
+  try {
+    const rows=await db("cashnova_ad_events?provider=eq.monetag&provider_event_id=eq."+encodeURIComponent(ymid)+"&telegram_user_id=eq."+String(user.id)+"&select=verified,revenue_amount,raw_payload,created_at&limit=1");
+    if(!rows?.length) return res.json({ok:true,status:"pending"});
+    const event=rows[0];
+    return res.json({ok:true,status:event.verified?"valued":"non_valued",revenue:event.revenue_amount,created_at:event.created_at});
+  } catch(e) {
+    console.error("[Ad status] lookup failed:",e.message);
+    return res.status(503).json({ok:false,error:"Ad status unavailable"});
+  }
+});
 
 app.get("/health", (_req, res) => res.json({ ok: true, app: "CashNova", botConfigured: Boolean(BOT_TOKEN) }));
 
