@@ -212,7 +212,7 @@ body[data-theme="4"]{--accent:#d66a22;--accent2:#f5a342;--soft:#fff0d9;--edge:#f
 #cnDashboard .cn-dash-star{background:linear-gradient(120deg,#713f12,#a16207);border-color:#facc15;color:#fffbeb}
 
 /* Nihal AI Assistant widget */
-#nihalAiLauncher{position:fixed;right:16px;bottom:82px;z-index:80;border:0;border-radius:999px;padding:13px 18px;background:linear-gradient(120deg,#2563eb,#7c3aed);color:#fff;font-weight:800;box-shadow:0 8px 24px #34206a55;cursor:pointer}
+#nihalAiLauncher{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;position:fixed;right:16px;bottom:82px;z-index:80;border:0;border-radius:999px;padding:13px 18px;background:linear-gradient(120deg,#2563eb,#7c3aed);color:#fff;font-weight:800;box-shadow:0 8px 24px #34206a55;cursor:pointer}
 #nihalAiPanel{position:fixed;z-index:90;right:12px;bottom:78px;width:min(420px,calc(100vw - 24px));height:min(590px,calc(100dvh - 110px));background:#17132a;color:#fff;border:1px solid #9b7be8;border-radius:20px;box-shadow:0 18px 60px #0008;overflow:hidden;display:flex;flex-direction:column}
 #nihalAiPanel[hidden],#nihalAiLauncher[hidden]{display:none}
 .na-head{display:flex;justify-content:space-between;align-items:center;padding:15px;background:linear-gradient(120deg,#2563eb,#7c3aed)}
