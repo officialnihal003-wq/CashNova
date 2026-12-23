@@ -76,6 +76,7 @@ document.getElementById("submitGroup").addEventListener("click",async()=>{
 });
 
 let currentWallet=null;
+let currentReferralLink="";
 function openWithdrawPanel(){
   const button=document.querySelector('[aria-controls="profile-panel"]');
   const panel=document.getElementById("profile-panel");
@@ -93,7 +94,7 @@ document.getElementById("balanceWithdraw").addEventListener("click",openWithdraw
 async function loadWallet(){
   if(!tg?.initData){document.getElementById("balanceUsd").textContent="Open in Telegram";return;}
   try{
-    const response=await fetch("/api/wallet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
+    const response=await fetch("/api/wallet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,referralCode:new URLSearchParams(location.search).get("ref")||"",referralSig:new URLSearchParams(location.search).get("sig")||""})});
     const data=await response.json();if(!response.ok||!data.ok)throw new Error("Wallet unavailable");
     const w=data.wallet, usd="$"+Number(w.wallet_usd).toFixed(2);
     currentWallet=w;
@@ -198,17 +199,16 @@ async function refreshReferralSummary(){
     document.getElementById("referralQualified").textContent=String(data.qualified);
     document.getElementById("referralPending").textContent=String(data.pending);
     document.getElementById("referralEarned").textContent="₹"+Number(data.earned_inr||0).toFixed(0);
+    currentReferralLink=data.share_url||"";
     document.getElementById("referralStatus").textContent="Send your personal link. ₹20 is credited only after your invited friend completes the first verified ad.";
   }catch(e){
     document.getElementById("referralStatus").textContent="Referral details could not load. Refresh your wallet and try again.";
   }
 }
 document.getElementById("referralShare").addEventListener("click",()=>{
-  const code=currentWallet?.referral_code;
   const status=document.getElementById("referralStatus");
-  if(!code){status.textContent="Your referral link is not ready yet. Please refresh your wallet.";return;}
-  const inviteLink="https://t.me/TheCashNovaBot/CashNova?startapp=ref_"+encodeURIComponent(code);
-  const message="Join me on CashNova! Open the app using my invite link and complete your first verified ad. I earn ₹20 when your first ad is verified: "+inviteLink;
+  const inviteLink=currentReferralLink;
+  if(!inviteLink){status.textContent="Your secure referral link is still loading. Please wait a moment and try again.";return;}
   const shareUrl="https://t.me/share/url?url="+encodeURIComponent(inviteLink)+"&text="+encodeURIComponent("Join me on CashNova! Open my invite link and complete your first verified ad.");
   status.textContent="Choose a Telegram chat or friend to send your personal referral link.";
   if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);
