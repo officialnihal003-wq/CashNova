@@ -55,12 +55,12 @@ async function loadWallet(){
     const data=await response.json();if(!response.ok||!data.ok)throw new Error("Wallet unavailable");
     const w=data.wallet, usd="$"+Number(w.wallet_usd).toFixed(2);
     currentWallet=w;
-    document.getElementById("homeStars").textContent=String(w.wallet_stars ?? 0)+" ⭐";
+    
     document.getElementById("balanceUsd").textContent=usd;
     document.getElementById("walletUsd").textContent=usd;
     document.getElementById("walletInr").textContent="₹"+Number(w.wallet_inr).toFixed(2);
     document.getElementById("homeInr").textContent="₹"+Number(w.wallet_inr).toFixed(2);
-    document.getElementById("walletStars").textContent=String(w.wallet_stars);
+    document.getElementById("walletStars").textContent=String(w.wallet_stars ?? 0)+" ⭐";
   }catch(e){document.getElementById("balanceUsd").textContent="Unavailable";}
 }
 if(!tg?.initData){document.getElementById("telegramNotice").hidden=false;}
@@ -204,7 +204,11 @@ function paintActivity(){
   const item=document.createElement("div");item.className="cn-live-event cn-"+kind;
   const icon=document.createElement("span");icon.className="cn-event-icon";icon.textContent=kind==="withdrawal"?"✓":kind==="ad"?"▶":"★";
   const msg=document.createElement("span");msg.textContent=kind==="withdrawal"?name+" withdrew $"+Number(e.amount).toFixed(2)+" successfully":kind==="ad"?name+" completed a verified ad":name+" earned 1 CashNova Star";
-  item.append(icon,msg);list.append(item);
+  const avatar=document.createElement("span");avatar.className="cn-event-icon";avatar.textContent=name.charAt(0).toUpperCase();avatar.setAttribute("aria-label",name);
+ const details=document.createElement("div");details.append(msg);
+ const time=e.created_at||e.timestamp||e.event_time;
+ if(time){const d=new Date(time);if(!Number.isNaN(d.getTime())){const t=document.createElement("small");t.style.display="block";t.textContent=d.toLocaleString();details.append(t);}}
+ item.append(avatar,icon,details);list.append(item);
  }
  offset=(offset+1)%events.length;
 }
@@ -239,4 +243,5 @@ navItems.forEach(([icon,label,target])=>{const btn=document.createElement("butto
  });nav.append(btn);});document.body.append(nav);nav.firstChild.classList.add("active");
 
 // Star earning uses the same server-verified ad flow.
+document.getElementById("withdrawStars").addEventListener("click",()=>{document.getElementById("starWithdrawStatus").textContent=!currentWallet?"Wallet unavailable. Open in Telegram.":Number(currentWallet.wallet_stars)>=25?"Minimum reached. Star payouts are not enabled yet.":"Minimum withdrawal: 25 Stars. Payouts are not enabled yet.";});
 document.getElementById("earnStar").addEventListener("click",()=>showCashNovaAd("earnStar","starStatus","stars-earning"));
