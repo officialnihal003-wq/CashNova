@@ -104,3 +104,5 @@ body{background:linear-gradient(145deg,#e4f5ff 0%,#f2eaff 42%,#ffe9f2 75%,#fff0d
 .cn-live-event.cn-withdrawal{background:linear-gradient(120deg,#064e3b,#15803d);border-color:#4ade80;color:#f0fdf4}
 .cn-live-event.cn-star{background:linear-gradient(120deg,#713f12,#a16207);border-color:#facc15;color:#fef9c3}
 .cn-event-icon{font-size:23px;flex-shrink:0}.mark{background:linear-gradient(145deg,#facc15,#d97706)!important}.brand h1{color:#7c3aed}.balance{background:linear-gradient(120deg,#3b0764,#7e22ce,#a21caf)!important}.balance-withdraw{background:linear-gradient(120deg,#15803d,#16a34a)!important;color:white!important}
+
+.cn-actions{display:flex;gap:10px;margin:14px 0}.cn-actions button{flex:1;border:0;border-radius:16px;padding:14px 6px;font:700 15px Poppins,system-ui;cursor:pointer;color:white;background:linear-gradient(135deg,#7e22ce,#c026d3);box-shadow:0 5px 14px #9333ea44}.cn-actions button+button{background:linear-gradient(135deg,#facc15,#eab308);color:#422006}.avatar{width:auto;padding:7px 10px;border-radius:20px;color:#166534;background:#dcfce7}.brand h1:after{content:" ✔";color:#3b82f6;font-size:13px}
