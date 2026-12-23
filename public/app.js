@@ -419,16 +419,19 @@ function activityDashboard(){
   list.replaceChildren();
   if(!events.length){list.textContent="No verified activity yet";return;}
   events.forEach(e=>{
-   const row=document.createElement("div");row.className="cn-dash-event";
+   const kind=e.kind==="withdrawal"?"withdrawal":e.kind==="ad"?"ad":"star";
+   const row=document.createElement("div");row.className="cn-dash-event cn-dash-"+kind;
    const name=typeof e.name==="string"&&e.name.trim()?e.name:"CashNova user";
    const avatar=document.createElement("span");avatar.className="cn-dash-avatar";avatar.textContent=name.charAt(0).toUpperCase();
-   const detail=document.createElement("div");
+   const detail=document.createElement("div");detail.className="cn-dash-event-details";
    const title=document.createElement("b");title.textContent=name;
-   const msg=document.createElement("div");msg.textContent=e.kind==="withdrawal"?"Paid successfully · "+(e.currency==="USD"?"$":"")+Number(e.amount||0).toFixed(2)+" "+(e.currency||"USD"):e.kind==="ad"?"Verified ad completed":"Star reward earned";
+   const msg=document.createElement("div");msg.className="cn-dash-event-message";
+   msg.textContent=kind==="withdrawal"?"Paid successfully · "+(e.currency==="USD"?"$":"")+Number(e.amount||0).toFixed(2)+" "+(e.currency||"USD"):kind==="ad"?"Verified ad completed":"Star reward earned";
+   const icon=document.createElement("span");icon.className="cn-dash-event-icon";icon.textContent=kind==="withdrawal"?"💸":kind==="ad"?"✓":"⭐";
    detail.append(title,msg);
    const time=e.created_at||e.timestamp||e.event_time||e.at;
    if(time){const d=new Date(time);if(!Number.isNaN(d.getTime())){const t=document.createElement("small");t.textContent=d.toLocaleString();detail.append(t);}}
-   row.append(avatar,detail);list.append(row);
+   row.append(icon,avatar,detail);list.append(row);
   });
  }
  window.renderDashboardActivity();refreshLiveActivity();
