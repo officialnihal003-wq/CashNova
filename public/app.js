@@ -55,6 +55,7 @@ async function loadWallet(){
     const data=await response.json();if(!response.ok||!data.ok)throw new Error("Wallet unavailable");
     const w=data.wallet, usd="$"+Number(w.wallet_usd).toFixed(2);
     currentWallet=w;
+    document.getElementById("homeStars").textContent=String(w.wallet_stars ?? 0)+" ⭐";
     document.getElementById("balanceUsd").textContent=usd;
     document.getElementById("walletUsd").textContent=usd;
     document.getElementById("walletInr").textContent="₹"+Number(w.wallet_inr).toFixed(2);
@@ -236,3 +237,6 @@ navItems.forEach(([icon,label,target])=>{const btn=document.createElement("butto
  else window.scrollTo({top:0,behavior:"smooth"});
  nav.querySelectorAll("button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
  });nav.append(btn);});document.body.append(nav);nav.firstChild.classList.add("active");
+
+// Star earning uses the same server-verified ad flow.
+document.getElementById("earnStar").addEventListener("click",()=>showCashNovaAd("earnStar","starStatus","stars-earning"));
