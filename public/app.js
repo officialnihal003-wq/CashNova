@@ -461,3 +461,37 @@ nav.querySelectorAll("button").forEach(b=>{
  if(label==="Wallet")b.addEventListener("click",e=>{e.stopImmediatePropagation();walletDashboard();},true);
 });
 setInterval(updateDashWallet,30000);
+
+
+/* Nihal AI Assistant */
+(()=>{
+ const launcher=document.getElementById("nihalAiLauncher"),panel=document.getElementById("nihalAiPanel");
+ const close=document.getElementById("nihalAiClose"),form=document.getElementById("nihalAiForm");
+ const input=document.getElementById("nihalAiInput"),send=document.getElementById("nihalAiSend"),messages=document.getElementById("nihalAiMessages");
+ if(!launcher||!panel||!form)return;
+ const history=[];
+ function addMessage(text,who){
+  const item=document.createElement("div");item.className="na-message "+(who==="user"?"na-user":"na-bot");item.textContent=text;messages.append(item);messages.scrollTop=messages.scrollHeight;return item;
+ }
+ launcher.addEventListener("click",()=>{
+  panel.hidden=false;launcher.hidden=true;
+  if(!tg?.initData)addMessage("AI chat use karne ke liye CashNova ko official Telegram bot ke andar open karein.","bot");
+  input.focus();
+ });
+ function hide(){panel.hidden=true;launcher.hidden=false;}
+ close.addEventListener("click",hide);
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;
+  if(!tg?.initData){addMessage("Please CashNova ko official Telegram bot se open karein, phir main aapki help kar paunga.","bot");return;}
+  addMessage(message,"user");input.value="";send.disabled=true;send.textContent="…";
+  const pending=addMessage("Nihal AI is thinking…","bot");
+  try{
+   const r=await fetch("/api/nihal-ai/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,message,history})});
+   const data=await r.json();if(!r.ok||!data.ok)throw new Error(data.error||"Nihal AI is temporarily unavailable.");
+   pending.textContent=data.answer;
+   history.push({role:"user",text:message},{role:"model",text:data.answer});
+   if(history.length>12)history.splice(0,history.length-12);
+  }catch(err){pending.textContent=String(err?.message||"Nihal AI is temporarily unavailable.");}
+  finally{send.disabled=false;send.textContent="Send ➤";input.focus();messages.scrollTop=messages.scrollHeight;}
+ });
+})();
