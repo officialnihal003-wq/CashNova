@@ -90,7 +90,7 @@ app.post("/api/wallet/history", async (req,res) => {
   }
 });
 
-// Real group promotion submissions are stored as pending for owner review.
+// Group promotion is accepted only against a fresh, server-verified Monetag ad.
 app.post("/api/groups/submit", async (req,res) => {
   const user=verifyInitData(req.body?.initData);
   if(!user) return res.status(401).json({ok:false,error:"Open CashNova in Telegram"});
@@ -98,6 +98,7 @@ app.post("/api/groups/submit", async (req,res) => {
   const telegramLink=typeof req.body?.telegramLink==="string"?req.body.telegramLink.trim():"";
   const category=typeof req.body?.category==="string"?req.body.category.trim():"";
   const description=typeof req.body?.description==="string"?req.body.description.trim():"";
+  const adYmid=typeof req.body?.adYmid==="string"?req.body.adYmid:"";
   if(title.length<3||title.length>60) return res.status(400).json({ok:false,error:"Group name must be 3–60 characters"});
   if(description.length>280) return res.status(400).json({ok:false,error:"Description must be 280 characters or less"});
   if(!["community","education","earning","technology","entertainment","other"].includes(category))
@@ -106,6 +107,8 @@ app.post("/api/groups/submit", async (req,res) => {
   try { parsed=new URL(telegramLink); } catch { return res.status(400).json({ok:false,error:"Enter a valid Telegram group link"}); }
   if(parsed.protocol!=="https:"||!["t.me","www.t.me","telegram.me","www.telegram.me"].includes(parsed.hostname.toLowerCase())||!parsed.pathname||parsed.pathname==="/")
     return res.status(400).json({ok:false,error:"Use a public https://t.me/ group or channel link"});
+  if(readAdYmid(adYmid)!==String(user.id))
+    return res.status(403).json({ok:false,error:"Watch and verify the promotion ad before submitting"});
   try {
     const id=String(user.id);
     await db("cashnova_users?on_conflict=telegram_user_id",{
@@ -115,17 +118,42 @@ app.post("/api/groups/submit", async (req,res) => {
     const since=new Date(Date.now()-24*60*60*1000).toISOString();
     const recent=await db("cashnova_groups?owner_telegram_user_id=eq."+id+"&created_at=gte."+encodeURIComponent(since)+"&select=id&limit=5");
     if(Array.isArray(recent)&&recent.length>=5) return res.status(429).json({ok:false,error:"You can submit up to 5 groups per 24 hours"});
-    const rows=await db("cashnova_groups",{
+    const rows=await db("rpc/cashnova_submit_group_after_ad",{
       method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({owner_telegram_user_id:id,title,telegram_link:parsed.toString(),category,description,status:"pending"})
+      body:JSON.stringify({p_user_id:id,p_ymid:adYmid,p_title:title,p_link:parsed.toString(),p_category:category,p_description:description})
     });
-    return res.status(201).json({ok:true,submission:rows?.[0]||null,message:"Submitted for review"});
+    const groupId=typeof rows==="string"?rows:(Array.isArray(rows)?rows[0]:rows);
+    let channelNotified=false;
+    const safe=value=>String(value||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    try {
+      await telegram("sendMessage",{
+        chat_id:"@CashNovaUpdates",
+        text:"📢 <b>New Group Promotion Submission</b>\n\n"+
+          "👤 <b>Submitted by:</b> "+safe(user.first_name||"CashNova user")+(user.username?" (@"+safe(user.username)+")":"")+"\n"+
+          "🆔 <b>Telegram ID:</b> <code>"+id+"</code>\n"+
+          "📌 <b>Name:</b> "+safe(title)+"\n"+
+          "🏷 <b>Category:</b> "+safe(category)+"\n"+
+          "📝 <b>Description:</b> "+safe(description||"Not provided")+"\n"+
+          "⏳ <b>Status:</b> Pending review\n"+
+          "🔗 <b>Submitted link:</b> "+safe(parsed.toString()),
+        parse_mode:"HTML",
+        reply_markup:{inline_keyboard:[[
+          {text:"🔎 Check Submitted Group",url:parsed.toString()},
+          {text:"🚀 Open CashNova",web_app:{url:APP_URL}}
+        ]]}
+      });
+      channelNotified=true;
+    } catch(notifyError) {
+      console.error("CashNova Updates notification failed. Ensure bot is an admin of @CashNovaUpdates:",notifyError.message);
+    }
+    return res.status(201).json({ok:true,submission:{id:groupId,title,telegram_link:parsed.toString(),status:"pending"},channelNotified,message:"Submitted for review"});
   } catch(e) {
     console.error("Group submission:",e.message);
+    if(String(e.message||"").includes("fresh verified promotion ad"))
+      return res.status(403).json({ok:false,error:"This ad was already used or is not verified. Watch a new ad and try again."});
     return res.status(503).json({ok:false,error:"Could not save your group right now"});
   }
 });
-
 app.post("/api/groups/mine", async (req,res) => {
   const user=verifyInitData(req.body?.initData);
   if(!user) return res.status(401).json({ok:false,error:"Open CashNova in Telegram"});
