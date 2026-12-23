@@ -33,12 +33,15 @@ document.querySelectorAll(".feature-toggle").forEach(button=>{
 });
 document.getElementById("submitGroup").addEventListener("click",()=>{document.getElementById("submitStatus").textContent="Group submissions are not enabled yet.";});
 
+let currentWallet=null;
 function openWithdrawPanel(){
   const button=document.querySelector('[aria-controls="profile-panel"]');
   const panel=document.getElementById("profile-panel");
   document.querySelectorAll(".feature-toggle").forEach(b=>{b.setAttribute("aria-expanded","false");document.getElementById(b.getAttribute("aria-controls")).hidden=true;});
   button.setAttribute("aria-expanded","true");panel.hidden=false;
-  document.getElementById("withdrawStatus").textContent="Withdrawal requests are not enabled yet. Your balance is safe; payout setup is still pending.";
+  const eligibleInr=currentWallet && Number(currentWallet.wallet_inr)>=500;
+  const eligibleUsd=currentWallet && Number(currentWallet.wallet_usd)>=5;
+  document.getElementById("withdrawStatus").textContent=!currentWallet ? "Wallet unavailable. Please reopen CashNova in Telegram." : eligibleInr || eligibleUsd ? "Minimum reached. Payout setup is still pending; withdrawal requests are not enabled yet." : "Minimum withdrawal: ₹500 (INR) or $5 (USD). Withdrawal requests are not enabled yet.";
   document.getElementById("profile-panel").scrollIntoView({behavior:"smooth",block:"center"});
 }
 document.getElementById("withdraw").addEventListener("click",openWithdrawPanel);
@@ -51,6 +54,7 @@ async function loadWallet(){
     const response=await fetch("/api/wallet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
     const data=await response.json();if(!response.ok||!data.ok)throw new Error("Wallet unavailable");
     const w=data.wallet, usd="$"+Number(w.wallet_usd).toFixed(2);
+    currentWallet=w;
     document.getElementById("balanceUsd").textContent=usd;
     document.getElementById("walletUsd").textContent=usd;
     document.getElementById("walletInr").textContent="₹"+Number(w.wallet_inr).toFixed(2);
