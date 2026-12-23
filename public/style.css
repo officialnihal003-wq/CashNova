@@ -228,3 +228,12 @@ body[data-theme="4"]{--accent:#d66a22;--accent2:#f5a342;--soft:#fff0d9;--edge:#f
 #nihalAiSend{border:0;border-radius:12px;padding:12px;background:#7c3aed;color:white;font-weight:800}
 #nihalAiSend:disabled{opacity:.6}
 .na-disclaimer{padding:0 13px 10px;color:#bdb4d2;font-size:9px}
+
+
+/* Separate Star Earn panel and verified USD reward animation */
+.star-feature{border-left:5px solid #eab308!important;background:linear-gradient(135deg,#fffdf2,#fff7d6)!important}
+.star-feature .ico{background:linear-gradient(135deg,#fff0a8,#facc15)!important;color:#854d0e!important}
+.star-feature .secondary{background:linear-gradient(110deg,#a16207,#eab308)!important;color:#fff!important}
+#starRewardToast.usd-reward-toast{background:linear-gradient(135deg,#073d2a,#071c15);border-color:#35d49a;color:#e5fff4}
+#starRewardToast.usd-reward-toast small{color:#9af0c9}
+#starRewardToast .usd-coin{color:#eafff4;background:linear-gradient(145deg,#7bf0bc,#15965f 58%,#075b3a);border-color:#71e6b4;box-shadow:inset 0 0 0 2px #13764e,0 0 18px #21d18a88;text-shadow:0 2px 2px #075b3a}
