@@ -410,6 +410,27 @@ async function loadAdminGroupQueue(container,card){
   });
  }catch(e){card.hidden=false;container.textContent=String(e?.message||"Review queue unavailable");}
 }
+async function ownerAnalytics(){
+ const card=document.createElement("div");card.className="cn-dash-card";
+ const heading=document.createElement("b");heading.textContent="CashNova Owner Admin";
+ const content=document.createElement("div");const refresh=document.createElement("button");refresh.textContent="↻ Refresh analytics";
+ card.append(heading,refresh,content);
+ async function load(){
+  try{
+   const r=await fetch("/api/admin/analytics",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg?.initData})});
+   if(!r.ok){card.remove();clearInterval(timer);return;}
+   const {analytics:a}=await r.json();if(!a)throw Error("Unavailable");
+   content.replaceChildren();
+   const rows=[["Total users",a.users],["New users today",a.new_today],["Verified ads",a.verified_ads],["Ads today",a.ads_today],["Ad viewers",a.ad_users],["Star Ads",a.ads_by_placement?.["stars-earning"]||0],["Dollar Ads",a.ads_by_placement?.["usd-earning"]||0],["Paid withdrawals",a.withdrawals],["Group submissions",a.groups]];
+   for(const [k,v] of Object.entries(a.revenue||{}))rows.push(["Reported ad revenue "+k,v]);
+   for(const [k,v] of Object.entries(a.rewards||{}))rows.push(["Approved/paid rewards "+k,v]);
+   for(const [k,v] of rows){const line=document.createElement("p");line.textContent=k+": "+v;content.append(line);}
+   const note=document.createElement("small");note.textContent="Updated "+new Date().toLocaleTimeString()+" · refreshes every 30 seconds";content.append(note);
+  }catch(e){content.textContent="Analytics unavailable. Try again.";}
+ }
+ refresh.onclick=load;const timer=setInterval(()=>{if(!card.isConnected){clearInterval(timer);return;}load();},30000);
+ dashBody.append(card);load();
+}
 function settingsDashboard(){
  openDashboard("Settings");const card=document.createElement("div");card.className="cn-dash-card";
  const themeTitle=document.createElement("b");themeTitle.textContent="App Color";
@@ -428,7 +449,7 @@ function settingsDashboard(){
  const adminTitle=document.createElement("b");adminTitle.textContent="Group Review · Owner";
  const adminList=document.createElement("div");adminList.className="cn-admin-list";
  const adminRefresh=document.createElement("button");adminRefresh.textContent="↻ Refresh Review Queue";adminRefresh.onclick=()=>loadAdminGroupQueue(adminList,adminCard);
- adminCard.append(adminTitle,adminRefresh,adminList);dashBody.append(adminCard);loadAdminGroupQueue(adminList,adminCard);
+ ownerAnalytics();adminCard.append(adminTitle,adminRefresh,adminList);dashBody.append(adminCard);loadAdminGroupQueue(adminList,adminCard);
 }
 function activityDashboard(){
  openDashboard("Live Activity");
