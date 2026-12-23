@@ -185,3 +185,41 @@ function showStarReward(){
   document.body.appendChild(toast);
   setTimeout(()=>toast.remove(),3500);
 }
+
+/* Live activity: only server-recorded rewards and completed withdrawals. */
+const liveFeed=document.createElement("div");
+liveFeed.id="cashnovaLiveFeed";
+liveFeed.setAttribute("role","status");
+liveFeed.style.cssText="margin:12px 0;padding:12px;border-radius:16px;background:#f3e8ff;color:#4c1d95;font-size:13px;display:flex;gap:9px;align-items:center;";
+const liveDot=document.createElement("span");
+liveDot.textContent="● Live";
+liveDot.style.cssText="font-weight:700;color:#7c3aed;white-space:nowrap";
+const liveText=document.createElement("span");
+liveText.textContent="Waiting for verified activity";
+liveFeed.append(liveDot,liveText);
+document.querySelector(".app header")?.after(liveFeed);
+let liveEvents=[],liveIndex=0;
+function renderLiveActivity(){
+  if(!liveEvents.length){liveText.textContent="No verified activity yet";return;}
+  const e=liveEvents[liveIndex%liveEvents.length];
+  if(e.kind==="withdrawal"){
+    liveFeed.style.background="#dcfce7";liveText.style.color="#166534";
+    liveText.textContent="✓ "+e.name+" withdrew $"+Number(e.amount).toFixed(2)+" successfully";
+  }else{
+    liveFeed.style.background="#f3e8ff";liveText.style.color="#6b21a8";
+    liveText.textContent="⭐ "+e.name+" earned 1 CashNova Star";
+  }
+  liveIndex=(liveIndex+1)%liveEvents.length;
+}
+async function refreshLiveActivity(){
+  if(!tg?.initData)return;
+  try{
+    const response=await fetch("/api/live-activity",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
+    const data=await response.json();
+    if(!response.ok||!data.ok)throw new Error("Activity unavailable");
+    liveEvents=Array.isArray(data.events)?data.events:[];
+    renderLiveActivity();
+  }catch(e){liveEvents=[];liveText.textContent="Live activity unavailable";}
+}
+refreshLiveActivity();
+setInterval(refreshLiveActivity,30000);
