@@ -396,6 +396,31 @@ app.post("/api/telegram/webhook", async (req, res) => {
   const message = req.body?.message;
   const chatId = message?.chat?.id;
   const text = message?.text || "";
+  if (chatId && /^\/admin(?:@\w+)?(?:\s|$)/i.test(text)) {
+    if (message.chat.type !== "private" || !OWNER_TELEGRAM_ID || String(message.from?.id) !== String(OWNER_TELEGRAM_ID)) return;
+    try {
+      const a = await db("rpc/cashnova_owner_analytics",{method:"POST",body:"{}"});
+      const o = await db("rpc/cashnova_open_analytics",{method:"POST",body:"{}"});
+      const v = {...a,...o};
+      const n = x => x == null ? "Unavailable" : String(x);
+      const lines = ["CashNova • Owner Admin", "",
+        "Total users: "+n(v.users), "New users today: "+n(v.new_today),
+        "App opens: "+n(v.opens), "Unique openers: "+n(v.unique_openers),
+        "Active today: "+n(v.active_today), "Verified ads: "+n(v.verified_ads),
+        "Ads today: "+n(v.ads_today), "Ad viewers: "+n(v.ad_users),
+        "Star ads: "+n(v.ads_by_placement?.["stars-earning"]),
+        "Dollar ads: "+n(v.ads_by_placement?.["usd-earning"]),
+        "Paid withdrawals: "+n(v.withdrawals), "Group submissions: "+n(v.groups)];
+      for (const [k,val] of Object.entries(v.revenue||{})) lines.push("Reported revenue "+k+": "+n(val));
+      for (const [k,val] of Object.entries(v.rewards||{})) lines.push("Rewards "+k+": "+n(val));
+      lines.push("", "Use /admin to refresh. Open CashNova → Settings for group review.");
+      await telegram("sendMessage",{chat_id:chatId,text:lines.join("\n"),reply_markup:{inline_keyboard:[[{text:"Open CashNova",web_app:{url:APP_URL}}]]}});
+    } catch(e) {
+      console.error("Owner bot dashboard:",e.message);
+      await telegram("sendMessage",{chat_id:chatId,text:"Admin analytics unavailable. Please try /admin again."}).catch(()=>{});
+    }
+    return;
+  }
   if (chatId && text.startsWith("/start")) {
     try {
       await telegram("sendMessage", {
