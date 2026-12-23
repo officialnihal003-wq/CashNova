@@ -65,6 +65,7 @@ async function loadWallet(){
 }
 if(!tg?.initData){document.getElementById("telegramNotice").hidden=false;}
 loadWallet();
+setInterval(loadWallet,30000);
 
 let adBusy=false;
 const adZone="12545119";
@@ -206,7 +207,7 @@ function paintActivity(){
   const msg=document.createElement("span");msg.textContent=kind==="withdrawal"?name+" withdrew $"+Number(e.amount).toFixed(2)+" successfully":kind==="ad"?name+" completed a verified ad":name+" earned 1 CashNova Star";
   const avatar=document.createElement("span");avatar.className="cn-event-icon";avatar.textContent=name.charAt(0).toUpperCase();avatar.setAttribute("aria-label",name);
  const details=document.createElement("div");details.append(msg);
- const time=e.created_at||e.timestamp||e.event_time;
+ const time=e.created_at||e.timestamp||e.event_time||e.at;
  if(time){const d=new Date(time);if(!Number.isNaN(d.getTime())){const t=document.createElement("small");t.style.display="block";t.textContent=d.toLocaleString();details.append(t);}}
  item.append(avatar,icon,details);list.append(item);
  }
