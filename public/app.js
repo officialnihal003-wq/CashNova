@@ -116,7 +116,8 @@ async function showCashNovaAd(buttonId,statusId,placement){
     const verified=await waitForServerAdStatus(ymid);
     if(verified.status==="valued"){
       await loadWallet();
-      status.textContent="Ad verified by Monetag. Your link unlock is being updated.";
+      showStarReward();
+      status.textContent="Ad verified. +1 CashNova Star credited.";
       return "valued";
     }else if(verified.status==="non_valued"){
       status.textContent="Monetag marked this ad non-valued. No reward is due for this view.";
@@ -174,3 +175,13 @@ let themeIndex=0;
 function rotateTheme(){themeIndex=(themeIndex+1)%5;document.body.dataset.theme=String(themeIndex);}
 document.body.dataset.theme="0";
 setInterval(rotateTheme,4500);
+
+function showStarReward(){
+  document.getElementById("starRewardToast")?.remove();
+  const toast=document.createElement("div");
+  toast.id="starRewardToast";
+  toast.setAttribute("role","status");
+  toast.innerHTML='<span class="gold-star">★</span><span><b>+1 Star</b><small>Reward added to your wallet</small></span>';
+  document.body.appendChild(toast);
+  setTimeout(()=>toast.remove(),3500);
+}
