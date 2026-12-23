@@ -119,3 +119,27 @@ body{background:radial-gradient(ellipse at top right,#8b00d4,#30075f 45%,#16052e
 .section-head h2{color:white!important}.feature{background:#f8f5ff!important;color:#24113e!important}.feature-copy small,.panel,.panel .note{color:#49385c!important}
 .cn-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,560px);display:flex;z-index:20;background:#26064c;border:1px solid #9333ea;border-radius:18px 18px 0 0;padding:7px 4px max(7px,env(safe-area-inset-bottom));box-shadow:0 -5px 20px #17022f66}
 .cn-nav button{flex:1;min-width:0;border:0;background:transparent;color:#e9d5ff;display:grid;justify-items:center;gap:2px;padding:4px;cursor:pointer}.cn-nav button span{font-size:23px}.cn-nav button small{font-size:10px}.cn-nav button.active{background:#6b21a8;color:white;border-radius:12px}
+
+
+/* Live activity cards styled to match the CashNova reference */
+.cn-live{padding:14px 10px 12px;border:2px solid #8b20f4;border-radius:22px;background:linear-gradient(145deg,#210044,#350568 58%,#240044);box-shadow:0 0 22px #a020ff45,inset 0 0 20px #8b20f422}
+.cn-live-head{padding:2px 5px 12px;display:flex;align-items:center;gap:8px}
+.cn-live-head strong{font-size:clamp(18px,5vw,25px);font-weight:800}
+.cn-live-head small{margin-left:auto;font-size:11px;color:#f0d7ff}
+.cn-live-head small:before{content:"▥";font-size:18px;color:#ec4dff;margin-right:7px}
+.cn-events{gap:9px}
+.cn-live-event{display:flex;align-items:center;gap:9px;min-height:76px;padding:10px 11px;border:2px solid #d946ef;border-radius:18px;background:linear-gradient(110deg,#5b0d91,#7e16b8 70%,#4b087b);box-shadow:0 0 12px #d946ef55;font-size:clamp(12px,3.4vw,16px);font-weight:600;line-height:1.35}
+.cn-live-event.cn-ad{border-color:#e879f9;background:linear-gradient(110deg,#4c087e,#7e16b8)}
+.cn-live-event.cn-star{border-color:#facc15;background:linear-gradient(110deg,#713f12,#a16207);box-shadow:0 0 12px #facc1555;color:#fff7c2}
+.cn-live-event.cn-withdrawal{border-color:#4ade80;background:linear-gradient(110deg,#064e3b,#15803d);box-shadow:0 0 12px #4ade8055;color:#effff4}
+.cn-event-icon{width:32px;min-width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#ffffff20;font-size:20px}
+.cn-event-avatar{width:46px;min-width:46px;height:46px;display:grid;place-items:center;border-radius:50%;border:2px solid #e9d5ff;background:linear-gradient(145deg,#a855f7,#6d28d9);color:#fff;font-size:19px;font-weight:800;box-shadow:0 0 0 2px #ffffff20}
+.cn-event-details{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
+.cn-event-message{overflow-wrap:anywhere}
+.cn-event-details small{font-size:10px;font-weight:500;color:#f1dcff}
+.cn-star .cn-event-details small{color:#fff0b3}.cn-withdrawal .cn-event-details small{color:#c9fbd9}
+.cn-verified{width:21px;height:21px;min-width:21px;display:grid;place-items:center;border-radius:50%;background:#9333ea;border:2px solid white;color:white;font-size:13px;font-weight:900}
+#cnDashboard #cnDashEvents{display:grid;gap:9px}
+#cnDashboard .cn-dash-event{border-bottom:0}
+#cnDashboard .cn-dash-event .cn-event-details b{display:block}
+@media(max-width:380px){.cn-live-event{gap:6px;padding:8px}.cn-event-avatar{width:38px;min-width:38px;height:38px}.cn-event-icon{width:27px;min-width:27px;height:27px}}
