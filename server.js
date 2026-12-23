@@ -68,15 +68,20 @@ app.post("/api/wallet", async (req,res) => {
   if (!user) return res.status(401).json({ok:false,error:"Open CashNova in Telegram"});
   try {
     const id=String(user.id);
-    const signedStart=typeof user.start_param==="string"?user.start_param:"";
-    const referralCode=signedStart.startsWith("ref_")?signedStart.slice(4).slice(0,64):"";
+    const referralCode=typeof req.body?.referralCode==="string"?req.body.referralCode:"";
+    const referralSig=typeof req.body?.referralSig==="string"?req.body.referralSig:"";
+    const expectedReferralSig=BOT_TOKEN&&/^[a-f0-9]{32}$/i.test(referralCode)
+      ?crypto.createHmac("sha256",BOT_TOKEN).update("cashnova-ref:"+referralCode).digest("hex").slice(0,24)
+      :"";
+    const validReferral=expectedReferralSig&&referralSig.length===24&&
+      crypto.timingSafeEqual(Buffer.from(expectedReferralSig),Buffer.from(referralSig));
     await db("rpc/cashnova_register_user",{
       method:"POST",
       body:JSON.stringify({
         p_user_id:id,
         p_username:user.username||null,
         p_first_name:user.first_name||"",
-        p_referral_code:referralCode
+        p_referral_code:validReferral?referralCode:""
       })
     });
     const rows=await db("cashnova_users?telegram_user_id=eq."+id+"&select=wallet_usd,wallet_inr,wallet_stars,referral_code");
@@ -94,8 +99,12 @@ app.post("/api/referrals/summary", async (req,res) => {
     const qualified=referrals.filter(x=>x.status==="qualified");
     const pending=referrals.filter(x=>x.status==="pending");
     const earned=qualified.reduce((sum,x)=>sum+Number(x.reward_inr||0),0);
+    const users=await db("cashnova_users?telegram_user_id=eq."+String(user.id)+"&select=referral_code&limit=1");
+    const code=users?.[0]?.referral_code||"";
+    const signature=code&&BOT_TOKEN?crypto.createHmac("sha256",BOT_TOKEN).update("cashnova-ref:"+code).digest("hex").slice(0,24):"";
+    const share_url=code&&signature?"https://t.me/TheCashNovaBot?start=ref_"+code+"_"+signature:"";
     return res.set("Cache-Control","no-store").json({
-      ok:true,total:referrals.length,qualified:qualified.length,pending:pending.length,earned_inr:earned
+      ok:true,total:referrals.length,qualified:qualified.length,pending:pending.length,earned_inr:earned,share_url
     });
   } catch(e) {
     console.error("[Referral] summary lookup failed:",e.message);
@@ -450,11 +459,26 @@ app.post("/api/telegram/webhook", async (req, res) => {
   }
   if (chatId && text.startsWith("/start")) {
     try {
+      const referralMatch=text.match(/^\/start(?:@\\w+)?\\s+ref_([a-f0-9]{32})_([a-f0-9]{24})$/i);
+      let appUrl=APP_URL;
+      let welcome="Welcome to CashNova!\\n\\nOpen the app to explore rewards, Telegram Stars, group sharing and your wallet. Rewards are credited only after verified actions.";
+      if(referralMatch&&BOT_TOKEN){
+        const code=referralMatch[1].toLowerCase();
+        const supplied=referralMatch[2].toLowerCase();
+        const expected=crypto.createHmac("sha256",BOT_TOKEN).update("cashnova-ref:"+code).digest("hex").slice(0,24);
+        if(crypto.timingSafeEqual(Buffer.from(expected),Buffer.from(supplied))){
+          const target=new URL(APP_URL);
+          target.searchParams.set("ref",code);
+          target.searchParams.set("sig",supplied);
+          appUrl=target.toString();
+          welcome="You opened CashNova with a friend's invite!\\n\\nOpen the app and complete your first verified ad. Your friend will receive ₹20 after verification.";
+        }
+      }
       await telegram("sendMessage", {
         chat_id: chatId,
-        text: "Welcome to CashNova!\n\nOpen the app to explore rewards, Telegram Stars, group sharing and your wallet. Rewards are credited only after verified actions.",
+        text: welcome,
         reply_markup: {
-          inline_keyboard: [[{ text: "🚀 Open CashNova", web_app: { url: APP_URL } }]]
+          inline_keyboard: [[{ text: "🚀 Open CashNova", web_app: { url: appUrl } }]]
         }
       });
     } catch (error) {
