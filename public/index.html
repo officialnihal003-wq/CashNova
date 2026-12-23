@@ -13,18 +13,19 @@
 <div class="app">
   <header><div class="brand"><div class="mark">👑</div><div><h1>CashNova</h1><p>Earn · Withdraw · Grow</p></div></div><div class="avatar">🟢 Live</div></header>
   <section class="balance cn-balances"><div><span>🇮🇳 INR Balance</span><strong id="homeInr">—</strong></div><div><span>🇺🇸 USD Balance</span><strong id="balanceUsd">—</strong></div></section>
+  <div class="balance" id="starBalanceCard"><div><span>⭐ CashNova Stars</span><strong id="homeStars">—</strong></div><div><span>Star reward</span><strong>+1 ⭐</strong></div></div>
   <div class="cn-actions"><button type="button" id="homeWatch">▶ Watch Ads</button><button type="button" id="homeWallet">★ My Wallet</button></div>
   <button class="balance-withdraw" type="button" id="balanceWithdraw"><span class="withdraw-icon">↗</span><span><b>Withdraw</b><small>Request a payout from your available balance</small></span><span class="withdraw-arrow">›</span></button>
   <div class="section-head"><div><h2>Choose your earning mode</h2><p>Tap an option to see how it works</p></div></div>
   <div id="telegramNotice" hidden><b>Open in Telegram</b><p>Ads and wallet work inside the CashNova Telegram Mini App.</p><a href="https://t.me/TheCashNovaBot" target="_blank" rel="noopener">Open CashNova Bot ↗</a></div>
   <main id="features">
     <article class="feature blue">
-      <button class="feature-toggle" aria-expanded="false" aria-controls="usd-panel"><span class="ico">＄</span><span class="feature-copy"><b>USD Ad Earning</b><small>Watch eligible rewarded ads</small></span><span class="chev">⌄</span></button>
+      <button class="feature-toggle" aria-expanded="false" aria-controls="usd-panel"><span class="ico">＄</span><span class="feature-copy"><b>USD Ad Earning</b><small>Watch a verified ad to earn 1 Star</small></span><span class="chev">⌄</span></button>
       <div class="panel" id="usd-panel" hidden><h3>Ad reward details</h3><div class="rate-row"><span>1 verified ad</span><b>$0.11 (proposed)</b></div><div class="rate-row"><span>2 verified ads</span><b>$0.22 (proposed)</b></div><button class="secondary" type="button" id="watchAd">Watch an ad</button><p class="note" id="adStatus">Ad availability depends on Monetag.</p><div class="rate-row"><span>Minimum withdrawal</span><b>$5.00</b></div><p class="note">Rewards are credited only after the ad provider confirms a valid rewarded view. The proposed $0.11 rate is not guaranteed and must be funded by actual revenue.</p></div>
     </article>
     <article class="feature violet">
       <button class="feature-toggle" aria-expanded="false" aria-controls="stars-panel"><span class="ico">★</span><span class="feature-copy"><b>Earn Telegram Stars</b><small>Collect Stars for eligible actions</small></span><span class="chev">⌄</span></button>
-      <div class="panel" id="stars-panel" hidden><h3>Star reward details</h3><div class="rate-row"><span>Reward per action</span><b>To be configured</b></div><div class="rate-row"><span>Minimum withdrawal</span><b>25 Stars (proposed)</b></div><p class="note">Star payouts need a compliant, verified payout flow. No automatic payout is enabled in this starter.</p></div>
+      <div class="panel" id="stars-panel" hidden><h3>Star reward details</h3><div class="rate-row"><span>Reward per action</span><b>To be configured</b></div><div class="rate-row"><span>Minimum withdrawal</span><b>25 Stars (proposed)</b></div><button class="secondary" type="button" id="earnStar">Watch Ad · Earn 1 Star</button><p class="note" id="starStatus">A verified rewarded ad credits 1 CashNova Star.</p></div>
     </article>
     <article class="feature teal">
       <button class="feature-toggle" aria-expanded="false" aria-controls="links-panel"><span class="ico">↗</span><span class="feature-copy"><b>Link Share Groups</b><small>Browse links in fair rotation</small></span><span class="chev">⌄</span></button>
