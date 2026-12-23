@@ -269,6 +269,62 @@ app.post("/api/ad-status", async (req,res) => {
   }
 });
 
+
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const nihalAiRate = new Map();
+const CASHNOVA_AI_KNOWLEDGE = `
+You are Nihal AI, the helpful assistant inside CashNova. Answer naturally in the user's language (Hindi/Hinglish/English).
+ABOUT THE PRODUCT:
+- CashNova is a Telegram Mini App for rewards, verified ad earning, Stars, Link Share Groups, Promote Your Group, wallet and activity.
+- Users should open CashNova from its official Telegram bot to use authenticated wallet, ads and account features.
+- Monetag rewards are credited only after a server-verified valued callback. The configured ledger reward is $0.11, ₹10 and 1 CashNova Star per verified valued ad. Ad availability and actual revenue are not guaranteed.
+- Link Share destinations unlock step-by-step only after the relevant ad is verified. Users must tap the unlocked button to open a destination.
+- Promote Your Group: submit a public Telegram group/channel after watching a verified promotion ad. Submissions enter pending review; they are not automatically approved. Up to 5 submissions per 24 hours. A channel notification is attempted in CashNova Updates.
+- Live Activity displays only genuine verified ad events and actual paid withdrawals. Never invent users, earnings, Stars, views, or withdrawals.
+- IMPORTANT: Withdrawals/payouts are currently NOT enabled. Never claim a withdrawal was processed or promise a payout date. If asked, explain this clearly.
+- CashNova support/update channel: https://t.me/CashNovaUpdates
+- If asked about app owner/developer: CashNova is operated by its project owner/developer, Nihal. Do not invent private details, phone numbers, address, biography, income, or personal facts. Say you only know the public project information provided here.
+- If asked about Nihal AI: it is the assistant brand integrated into CashNova to help users with CashNova and general questions. Do not claim access to private user data or account balances.
+RULES:
+- Be accurate, concise, friendly, and helpful. Do not fabricate features, policy, personal facts, or payment status.
+- For account-specific balance, ad verification, submission status, or support issues, explain that you cannot inspect their private account in this chat and guide them to the relevant CashNova screen or official update channel.
+- For unrelated general questions, answer normally using your general knowledge. If unsure or information may be current, say so.
+- Never ask for passwords, OTPs, Telegram login codes, API keys, or payment credentials.
+`;
+app.post("/api/nihal-ai/chat", async (req,res) => {
+  const user=verifyInitData(req.body?.initData);
+  if(!user) return res.status(401).json({ok:false,error:"CashNova ko official Telegram bot se open karein."});
+  const message=typeof req.body?.message==="string"?req.body.message.trim():"";
+  if(!message||message.length>1200) return res.status(400).json({ok:false,error:"Message 1–1200 characters ka hona chahiye."});
+  const now=Date.now(),key=String(user.id),recent=(nihalAiRate.get(key)||[]).filter(t=>now-t<60000);
+  if(recent.length>=12) return res.status(429).json({ok:false,error:"Thoda wait karein. Aap 1 minute mein 12 messages bhej sakte hain."});
+  recent.push(now);nihalAiRate.set(key,recent);
+  if(!GEMINI_API_KEY) return res.status(503).json({ok:false,error:"Nihal AI abhi connect ho raha hai. Thodi der baad dobara try karein."});
+  const history=Array.isArray(req.body?.history)?req.body.history.slice(-8).map(item=>({
+    role:item?.role==="model"?"model":"user",
+    parts:[{text:String(item?.text||"").slice(0,1200)}]
+  })).filter(item=>item.parts[0].text):[];
+  try{
+    const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(GEMINI_API_KEY),{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        systemInstruction:{parts:[{text:CASHNOVA_AI_KNOWLEDGE}]},
+        contents:[...history,{role:"user",parts:[{text:message}]}],
+        generationConfig:{temperature:0.45,maxOutputTokens:700}
+      }),
+      signal:AbortSignal.timeout(25000)
+    });
+    const data=await response.json();
+    if(!response.ok) throw new Error(data?.error?.message||"AI provider request failed");
+    const answer=(data?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();
+    if(!answer) throw new Error("AI returned an empty response");
+    return res.set("Cache-Control","no-store").json({ok:true,answer});
+  }catch(e){
+    console.error("[Nihal AI] request failed:",e.message);
+    return res.status(502).json({ok:false,error:"Nihal AI ka response abhi nahi aa paaya. Please thodi der baad try karein."});
+  }
+});
+
 app.get("/health", (_req, res) => res.json({ ok: true, app: "CashNova", botConfigured: Boolean(BOT_TOKEN) }));
 
 app.post("/api/telegram/auth", (req, res) => {
