@@ -327,9 +327,10 @@ app.post("/api/nihal-ai/chat", async (req,res) => {
 
 app.get("/health", (_req, res) => res.json({ ok: true, app: "CashNova", botConfigured: Boolean(BOT_TOKEN) }));
 
-app.post("/api/telegram/auth", (req, res) => {
+app.post("/api/telegram/auth", async (req, res) => {
   const user = verifyInitData(req.body?.initData);
   if (!user) return res.status(401).json({ ok: false, error: "Invalid or expired Telegram session" });
+  try { await db("cashnova_app_opens", {method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({telegram_user_id:String(user.id)})}); } catch(e) { console.error("App open tracking:",e.message); }
   res.json({
     ok: true,
     user: { id: user.id, first_name: user.first_name || "", username: user.username || null }
@@ -425,7 +426,8 @@ app.post("/api/admin/analytics", async (req,res) => {
     return res.status(403).json({ok:false,error:"Owner access only"});
   try {
     const result=await db("rpc/cashnova_owner_analytics",{method:"POST",body:"{}"});
-    return res.set("Cache-Control","no-store").json({ok:true,analytics:result});
+    const opens=await db("rpc/cashnova_open_analytics",{method:"POST",body:"{}"});
+    return res.set("Cache-Control","no-store").json({ok:true,analytics:{...result,...opens}});
   } catch(e){return res.status(503).json({ok:false,error:"Analytics unavailable"});}
 });
 
