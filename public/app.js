@@ -196,20 +196,38 @@ const feed=document.createElement("section");feed.id="cashnovaLiveFeed";feed.cla
 feed.innerHTML='<div class="cn-live-head"><strong>🟡 Live Activity</strong><small>Real-time updates</small></div><div class="cn-events" role="status"></div>';
 document.querySelector(".cn-actions").after(feed);
 const list=feed.querySelector(".cn-events");let events=[],offset=0;
+function maskActivityName(value){
+ const raw=String(value||"CashNova user").trim();
+ if(raw==="CashNova user")return raw;
+ const first=raw.split(/\\s+/)[0];
+ return first.length>3?first.slice(0,Math.min(5,first.length-1))+"***":first+"***";
+}
+function activityAge(value){
+ if(!value)return "Recently";
+ const d=new Date(value);if(Number.isNaN(d.getTime()))return "Recently";
+ const seconds=Math.max(0,Math.floor((Date.now()-d.getTime())/1000));
+ if(seconds<30)return "Just now";
+ if(seconds<60)return seconds+"s ago";
+ if(seconds<3600)return Math.floor(seconds/60)+" min ago";
+ if(seconds<86400)return Math.floor(seconds/3600)+" hr ago";
+ return d.toLocaleDateString();
+}
 function paintActivity(){
  list.replaceChildren();
  if(!events.length){list.textContent="No verified activity yet";return;}
  for(let i=0;i<Math.min(5,events.length);i++){
   const e=events[(offset+i)%events.length],kind=e.kind==="withdrawal"?"withdrawal":e.kind==="ad"?"ad":"star";
-  const name=typeof e.name==="string"&&e.name.trim()&&!/^[-—*\s]+$/.test(e.name)?e.name:"CashNova user";
+  const name=maskActivityName(e.name);
   const item=document.createElement("div");item.className="cn-live-event cn-"+kind;
-  const icon=document.createElement("span");icon.className="cn-event-icon";icon.textContent=kind==="withdrawal"?"✓":kind==="ad"?"▶":"★";
-  const msg=document.createElement("span");msg.textContent=kind==="withdrawal"?name+" withdrew $"+Number(e.amount).toFixed(2)+" successfully":kind==="ad"?name+" completed a verified ad":name+" earned 1 CashNova Star";
-  const avatar=document.createElement("span");avatar.className="cn-event-icon";avatar.textContent=name.charAt(0).toUpperCase();avatar.setAttribute("aria-label",name);
- const details=document.createElement("div");details.append(msg);
- const time=e.created_at||e.timestamp||e.event_time||e.at;
- if(time){const d=new Date(time);if(!Number.isNaN(d.getTime())){const t=document.createElement("small");t.style.display="block";t.textContent=d.toLocaleString();details.append(t);}}
- item.append(avatar,icon,details);list.append(item);
+  const icon=document.createElement("span");icon.className="cn-event-icon";icon.textContent=kind==="withdrawal"?"▣":kind==="ad"?"▶":"★";
+  const avatar=document.createElement("span");avatar.className="cn-event-avatar";avatar.textContent=(String(e.name||"C").trim()[0]||"C").toUpperCase();
+  const details=document.createElement("div");details.className="cn-event-details";
+  const msg=document.createElement("span");msg.className="cn-event-message";
+  msg.textContent=kind==="withdrawal"?name+" withdrew $"+Number(e.amount||0).toFixed(2)+" successfully":kind==="ad"?name+" completed a verified ad":name+" earned 1 CashNova Star";
+  const when=document.createElement("small");when.textContent=activityAge(e.created_at||e.timestamp||e.event_time||e.at);
+  details.append(msg,when);
+  const verified=document.createElement("span");verified.className="cn-verified";verified.textContent="✓";
+  item.append(icon,avatar,details,verified);list.append(item);
  }
  offset=(offset+1)%events.length;
 }
