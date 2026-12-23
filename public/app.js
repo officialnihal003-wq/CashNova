@@ -58,6 +58,7 @@ async function loadWallet(){
     document.getElementById("balanceUsd").textContent=usd;
     document.getElementById("walletUsd").textContent=usd;
     document.getElementById("walletInr").textContent="₹"+Number(w.wallet_inr).toFixed(2);
+    document.getElementById("homeInr").textContent="₹"+Number(w.wallet_inr).toFixed(2);
     document.getElementById("walletStars").textContent=String(w.wallet_stars);
   }catch(e){document.getElementById("balanceUsd").textContent="Unavailable";}
 }
@@ -214,3 +215,14 @@ async function refreshLiveActivity(){
  }catch(e){eventBox.textContent="Live activity unavailable";}
 }
 refreshLiveActivity();setInterval(refreshLiveActivity,30000);
+
+document.getElementById("homeWatch").addEventListener("click",()=>{
+ const b=document.querySelector('[aria-controls="usd-panel"]');
+ if(b.getAttribute("aria-expanded")!=="true")b.click();
+ document.getElementById("usd-panel").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+document.getElementById("homeWallet").addEventListener("click",()=>{
+ const b=document.querySelector('[aria-controls="profile-panel"]');
+ if(b.getAttribute("aria-expanded")!=="true")b.click();
+ document.getElementById("profile-panel").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
