@@ -76,6 +76,69 @@ app.post("/api/wallet", async (req,res) => {
   } catch(e) { console.error("Wallet:",e.message);res.status(503).json({ok:false,error:"Wallet unavailable"}); }
 });
 
+// Return only the signed-in Telegram user's own recent wallet ledger.
+app.post("/api/wallet/history", async (req,res) => {
+  const user=verifyInitData(req.body?.initData);
+  if(!user) return res.status(401).json({ok:false,error:"Open CashNova in Telegram"});
+  try {
+    const rows=await db("cashnova_transactions?telegram_user_id=eq."+String(user.id)+
+      "&select=currency,amount,transaction_type,status,note,created_at&order=created_at.desc&limit=20");
+    return res.set("Cache-Control","no-store").json({ok:true,transactions:Array.isArray(rows)?rows:[]});
+  } catch(e) {
+    console.error("Wallet history:",e.message);
+    return res.status(503).json({ok:false,error:"Transaction history unavailable"});
+  }
+});
+
+// Real group promotion submissions are stored as pending for owner review.
+app.post("/api/groups/submit", async (req,res) => {
+  const user=verifyInitData(req.body?.initData);
+  if(!user) return res.status(401).json({ok:false,error:"Open CashNova in Telegram"});
+  const title=typeof req.body?.title==="string"?req.body.title.trim():"";
+  const telegramLink=typeof req.body?.telegramLink==="string"?req.body.telegramLink.trim():"";
+  const category=typeof req.body?.category==="string"?req.body.category.trim():"";
+  const description=typeof req.body?.description==="string"?req.body.description.trim():"";
+  if(title.length<3||title.length>60) return res.status(400).json({ok:false,error:"Group name must be 3–60 characters"});
+  if(description.length>280) return res.status(400).json({ok:false,error:"Description must be 280 characters or less"});
+  if(!["community","education","earning","technology","entertainment","other"].includes(category))
+    return res.status(400).json({ok:false,error:"Choose a valid category"});
+  let parsed;
+  try { parsed=new URL(telegramLink); } catch { return res.status(400).json({ok:false,error:"Enter a valid Telegram group link"}); }
+  if(parsed.protocol!=="https:"||!["t.me","www.t.me","telegram.me","www.telegram.me"].includes(parsed.hostname.toLowerCase())||!parsed.pathname||parsed.pathname==="/")
+    return res.status(400).json({ok:false,error:"Use a public https://t.me/ group or channel link"});
+  try {
+    const id=String(user.id);
+    await db("cashnova_users?on_conflict=telegram_user_id",{
+      method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=minimal"},
+      body:JSON.stringify({telegram_user_id:id,username:user.username||null,first_name:user.first_name||"",referral_code:crypto.randomBytes(12).toString("hex")})
+    });
+    const since=new Date(Date.now()-24*60*60*1000).toISOString();
+    const recent=await db("cashnova_groups?owner_telegram_user_id=eq."+id+"&created_at=gte."+encodeURIComponent(since)+"&select=id&limit=5");
+    if(Array.isArray(recent)&&recent.length>=5) return res.status(429).json({ok:false,error:"You can submit up to 5 groups per 24 hours"});
+    const rows=await db("cashnova_groups",{
+      method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({owner_telegram_user_id:id,title,telegram_link:parsed.toString(),category,description,status:"pending"})
+    });
+    return res.status(201).json({ok:true,submission:rows?.[0]||null,message:"Submitted for review"});
+  } catch(e) {
+    console.error("Group submission:",e.message);
+    return res.status(503).json({ok:false,error:"Could not save your group right now"});
+  }
+});
+
+app.post("/api/groups/mine", async (req,res) => {
+  const user=verifyInitData(req.body?.initData);
+  if(!user) return res.status(401).json({ok:false,error:"Open CashNova in Telegram"});
+  try {
+    const rows=await db("cashnova_groups?owner_telegram_user_id=eq."+String(user.id)+
+      "&select=id,title,category,status,created_at&order=created_at.desc&limit=10");
+    return res.set("Cache-Control","no-store").json({ok:true,groups:Array.isArray(rows)?rows:[]});
+  } catch(e) {
+    console.error("My group submissions:",e.message);
+    return res.status(503).json({ok:false,error:"Your submissions could not be loaded"});
+  }
+});
+
 
 function makeAdYmid(userId) {
   const secret=process.env.MONETAG_POSTBACK_SECRET;
