@@ -106,3 +106,16 @@ body{background:linear-gradient(145deg,#e4f5ff 0%,#f2eaff 42%,#ffe9f2 75%,#fff0d
 .cn-event-icon{font-size:23px;flex-shrink:0}.mark{background:linear-gradient(145deg,#facc15,#d97706)!important}.brand h1{color:#7c3aed}.balance{background:linear-gradient(120deg,#3b0764,#7e22ce,#a21caf)!important}.balance-withdraw{background:linear-gradient(120deg,#15803d,#16a34a)!important;color:white!important}
 
 .cn-actions{display:flex;gap:10px;margin:14px 0}.cn-actions button{flex:1;border:0;border-radius:16px;padding:14px 6px;font:700 15px Poppins,system-ui;cursor:pointer;color:white;background:linear-gradient(135deg,#7e22ce,#c026d3);box-shadow:0 5px 14px #9333ea44}.cn-actions button+button{background:linear-gradient(135deg,#facc15,#eab308);color:#422006}.avatar{width:auto;padding:7px 10px;border-radius:20px;color:#166534;background:#dcfce7}.brand h1:after{content:" ✔";color:#3b82f6;font-size:13px}
+
+/* Reference-inspired full-screen purple dashboard */
+body{background:radial-gradient(ellipse at top right,#8b00d4,#30075f 45%,#16052e 100%) fixed!important;color:#fff!important}
+.app{max-width:560px;padding:18px 14px 100px}
+.app header{margin:0 0 14px}.brand h1{color:#fff!important;font-size:25px}.brand p,.section-head p{color:#e9d5ff!important}.mark{font-size:26px}
+.cn-balances{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:linear-gradient(125deg,#28074f,#4c0783)!important;border:1px solid #a855f7;padding:16px 12px}
+.cn-balances>div+div{border-left:1px solid #a855f7;padding-left:12px}.cn-balances span{font-size:11px;color:#e9d5ff}.cn-balances strong{font-size:clamp(22px,6vw,32px);color:white}
+.cn-actions button{border:1px solid #e879f9}.cn-live{margin:16px 0;background:linear-gradient(135deg,#27054e,#490875);padding:12px}
+.cn-events{display:grid;gap:8px}.cn-live-event{min-height:52px}.cn-live-event.cn-ad{background:linear-gradient(110deg,#581c87,#8614b3)}
+.balance-withdraw,.balance-withdraw *{color:#fff!important}.balance-withdraw{border:1px solid #4ade80!important}
+.section-head h2{color:white!important}.feature{background:#f8f5ff!important;color:#24113e!important}.feature-copy small,.panel,.panel .note{color:#49385c!important}
+.cn-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,560px);display:flex;z-index:20;background:#26064c;border:1px solid #9333ea;border-radius:18px 18px 0 0;padding:7px 4px max(7px,env(safe-area-inset-bottom));box-shadow:0 -5px 20px #17022f66}
+.cn-nav button{flex:1;min-width:0;border:0;background:transparent;color:#e9d5ff;display:grid;justify-items:center;gap:2px;padding:4px;cursor:pointer}.cn-nav button span{font-size:23px}.cn-nav button small{font-size:10px}.cn-nav button.active{background:#6b21a8;color:white;border-radius:12px}
