@@ -210,3 +210,21 @@ body[data-theme="4"]{--accent:#d66a22;--accent2:#f5a342;--soft:#fff0d9;--edge:#f
 #cnDashboard .cn-dash-ad{background:linear-gradient(120deg,#082f49,#075985);border-color:#38bdf8;color:#e0f2fe}
 #cnDashboard .cn-dash-withdrawal{background:linear-gradient(120deg,#064e3b,#15803d);border-color:#4ade80;color:#ecfdf5}
 #cnDashboard .cn-dash-star{background:linear-gradient(120deg,#713f12,#a16207);border-color:#facc15;color:#fffbeb}
+
+/* Nihal AI Assistant widget */
+#nihalAiLauncher{position:fixed;right:16px;bottom:82px;z-index:80;border:0;border-radius:999px;padding:13px 18px;background:linear-gradient(120deg,#2563eb,#7c3aed);color:#fff;font-weight:800;box-shadow:0 8px 24px #34206a55;cursor:pointer}
+#nihalAiPanel{position:fixed;z-index:90;right:12px;bottom:78px;width:min(420px,calc(100vw - 24px));height:min(590px,calc(100dvh - 110px));background:#17132a;color:#fff;border:1px solid #9b7be8;border-radius:20px;box-shadow:0 18px 60px #0008;overflow:hidden;display:flex;flex-direction:column}
+#nihalAiPanel[hidden],#nihalAiLauncher[hidden]{display:none}
+.na-head{display:flex;justify-content:space-between;align-items:center;padding:15px;background:linear-gradient(120deg,#2563eb,#7c3aed)}
+.na-head>div{display:grid;gap:3px}.na-head b{font-size:15px}.na-head small{font-size:10px;color:#e8e3ff}
+#nihalAiClose{border:0;border-radius:50%;padding:8px 11px;background:#ffffff25;color:white;font-size:15px}
+#nihalAiMessages{padding:14px;display:flex;flex:1;flex-direction:column;gap:10px;overflow:auto}
+.na-message{max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;padding:11px 13px;border-radius:15px;font-size:13px;line-height:1.5}
+.na-bot{align-self:flex-start;background:#ffffff16;border:1px solid #ffffff20;border-bottom-left-radius:5px}
+.na-user{align-self:flex-end;background:linear-gradient(120deg,#2563eb,#7044ce);border-bottom-right-radius:5px}
+#nihalAiForm{display:flex;align-items:flex-end;gap:8px;padding:11px;border-top:1px solid #ffffff20}
+#nihalAiInput{flex:1;min-width:0;resize:none;border:1px solid #ffffff30;border-radius:12px;background:#ffffff12;color:#fff;padding:11px;font:inherit;font-size:13px;outline:none}
+#nihalAiInput::placeholder{color:#c6bddb}
+#nihalAiSend{border:0;border-radius:12px;padding:12px;background:#7c3aed;color:white;font-weight:800}
+#nihalAiSend:disabled{opacity:.6}
+.na-disclaimer{padding:0 13px 10px;color:#bdb4d2;font-size:9px}
