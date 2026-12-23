@@ -105,6 +105,7 @@ async function loadWallet(){
     document.getElementById("walletStars").textContent=String(w.wallet_stars ?? 0)+" ⭐";
     const starEarnBalance=document.getElementById("starEarnBalance");
     if(starEarnBalance)starEarnBalance.textContent=String(w.wallet_stars ?? 0)+" ⭐";
+    refreshReferralSummary();
   }catch(e){document.getElementById("balanceUsd").textContent="Unavailable";}
 }
 if(!tg?.initData){document.getElementById("telegramNotice").hidden=false;}
@@ -188,6 +189,31 @@ async function showCashNovaAd(buttonId,statusId,placement){
     return "error";
   }finally{adBusy=false;button.disabled=false;}
 }
+async function refreshReferralSummary(){
+  if(!tg?.initData)return;
+  try{
+    const response=await fetch("/api/referrals/summary",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
+    const data=await response.json();
+    if(!response.ok||!data.ok)throw new Error("Referral details unavailable");
+    document.getElementById("referralQualified").textContent=String(data.qualified);
+    document.getElementById("referralPending").textContent=String(data.pending);
+    document.getElementById("referralEarned").textContent="₹"+Number(data.earned_inr||0).toFixed(0);
+    document.getElementById("referralStatus").textContent="Send your personal link. ₹20 is credited only after your invited friend completes the first verified ad.";
+  }catch(e){
+    document.getElementById("referralStatus").textContent="Referral details could not load. Refresh your wallet and try again.";
+  }
+}
+document.getElementById("referralShare").addEventListener("click",()=>{
+  const code=currentWallet?.referral_code;
+  const status=document.getElementById("referralStatus");
+  if(!code){status.textContent="Your referral link is not ready yet. Please refresh your wallet.";return;}
+  const inviteLink="https://t.me/TheCashNovaBot/CashNova?startapp=ref_"+encodeURIComponent(code);
+  const message="Join me on CashNova! Open the app using my invite link and complete your first verified ad. I earn ₹20 when your first ad is verified: "+inviteLink;
+  const shareUrl="https://t.me/share/url?url="+encodeURIComponent(inviteLink)+"&text="+encodeURIComponent("Join me on CashNova! Open my invite link and complete your first verified ad.");
+  status.textContent="Choose a Telegram chat or friend to send your personal referral link.";
+  if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);
+  else window.location.href=shareUrl;
+});
 document.getElementById("watchAd").addEventListener("click",()=>showCashNovaAd("watchAd","adStatus","usd-earning"));
 const linkStages=[
   {key:"link-share-group-1",step:"group-1",button:"ad-group-1",status:"status-group-1",open:"open-group-1"},
