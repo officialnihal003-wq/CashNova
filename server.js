@@ -261,6 +261,48 @@ app.post("/api/admin/auth", (req, res) => {
   res.json({ ok: true, isOwner: true, user: { id: user.id, first_name: user.first_name || "", username: user.username || null } });
 });
 
+
+app.post("/api/admin/groups/list", async (req,res) => {
+  const user=verifyInitData(req.body?.initData);
+  if(!user) return res.status(401).json({ok:false,error:"Invalid Telegram session"});
+  if(!OWNER_TELEGRAM_ID||String(user.id)!==String(OWNER_TELEGRAM_ID))
+    return res.status(403).json({ok:false,error:"Owner access only"});
+  try {
+    const groups=await db("cashnova_groups?status=eq.pending&select=id,title,telegram_link,category,description,created_at&order=created_at.asc&limit=50");
+    return res.set("Cache-Control","no-store").json({ok:true,groups:Array.isArray(groups)?groups:[]});
+  } catch(e) {
+    console.error("Admin group queue:",e.message);
+    return res.status(503).json({ok:false,error:"Review queue unavailable"});
+  }
+});
+
+app.post("/api/admin/groups/review", async (req,res) => {
+  const user=verifyInitData(req.body?.initData);
+  if(!user) return res.status(401).json({ok:false,error:"Invalid Telegram session"});
+  if(!OWNER_TELEGRAM_ID||String(user.id)!==String(OWNER_TELEGRAM_ID))
+    return res.status(403).json({ok:false,error:"Owner access only"});
+  const groupId=typeof req.body?.groupId==="string"?req.body.groupId:"";
+  const decision=req.body?.decision;
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(groupId)||!["approved","rejected"].includes(decision))
+    return res.status(400).json({ok:false,error:"Invalid review request"});
+  try {
+    const rows=await db("cashnova_groups?id=eq."+encodeURIComponent(groupId)+"&status=eq.pending",{
+      method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({status:decision})
+    });
+    if(!rows?.length) return res.status(409).json({ok:false,error:"This submission was already reviewed"});
+    try {
+      await db("cashnova_audit_log",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({
+        actor_telegram_user_id:String(user.id),action:"group_"+decision,target_type:"group",target_id:groupId,
+        details:{title:rows[0].title}
+      })});
+    } catch(auditError) { console.warn("Group review audit log failed:",auditError.message); }
+    return res.json({ok:true,status:decision});
+  } catch(e) {
+    console.error("Admin group review:",e.message);
+    return res.status(503).json({ok:false,error:"Could not update group status"});
+  }
+});
+
 app.post("/api/telegram/webhook", async (req, res) => {
   if (req.get("X-Telegram-Bot-Api-Secret-Token") !== WEBHOOK_SECRET) {
     return res.sendStatus(401);
