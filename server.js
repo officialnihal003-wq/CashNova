@@ -43,7 +43,9 @@ function verifyInitData(initData) {
   if (!Number.isFinite(authDate) || Math.abs(Date.now() / 1000 - authDate) > 86400) return null;
   try {
     const user = JSON.parse(params.get("user") || "null");
-    return user && Number.isSafeInteger(user.id) ? user : null;
+    return user && Number.isSafeInteger(user.id)
+      ? { ...user, start_param: params.get("start_param") || "" }
+      : null;
   } catch {
     return null;
   }
@@ -66,14 +68,39 @@ app.post("/api/wallet", async (req,res) => {
   if (!user) return res.status(401).json({ok:false,error:"Open CashNova in Telegram"});
   try {
     const id=String(user.id);
-    await db("cashnova_users?on_conflict=telegram_user_id", {
-      method:"POST", headers:{Prefer:"resolution=ignore-duplicates,return=minimal"},
-      body:JSON.stringify({telegram_user_id:id,username:user.username||null,first_name:user.first_name||"",referral_code:crypto.randomBytes(12).toString("hex")})
+    const signedStart=typeof user.start_param==="string"?user.start_param:"";
+    const referralCode=signedStart.startsWith("ref_")?signedStart.slice(4).slice(0,64):"";
+    await db("rpc/cashnova_register_user",{
+      method:"POST",
+      body:JSON.stringify({
+        p_user_id:id,
+        p_username:user.username||null,
+        p_first_name:user.first_name||"",
+        p_referral_code:referralCode
+      })
     });
     const rows=await db("cashnova_users?telegram_user_id=eq."+id+"&select=wallet_usd,wallet_inr,wallet_stars,referral_code");
     if(!rows?.length) throw new Error("Wallet unavailable");
     res.json({ok:true,wallet:rows[0]});
   } catch(e) { console.error("Wallet:",e.message);res.status(503).json({ok:false,error:"Wallet unavailable"}); }
+});
+
+app.post("/api/referrals/summary", async (req,res) => {
+  const user=verifyInitData(req.body?.initData);
+  if(!user) return res.status(401).json({ok:false,error:"Open CashNova in Telegram"});
+  try {
+    const rows=await db("cashnova_referrals?referrer_id=eq."+String(user.id)+"&select=status,reward_inr");
+    const referrals=Array.isArray(rows)?rows:[];
+    const qualified=referrals.filter(x=>x.status==="qualified");
+    const pending=referrals.filter(x=>x.status==="pending");
+    const earned=qualified.reduce((sum,x)=>sum+Number(x.reward_inr||0),0);
+    return res.set("Cache-Control","no-store").json({
+      ok:true,total:referrals.length,qualified:qualified.length,pending:pending.length,earned_inr:earned
+    });
+  } catch(e) {
+    console.error("[Referral] summary lookup failed:",e.message);
+    return res.status(503).json({ok:false,error:"Referral summary unavailable"});
+  }
 });
 
 // Return only the signed-in Telegram user's own recent wallet ledger.
