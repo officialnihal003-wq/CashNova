@@ -246,3 +246,77 @@ navItems.forEach(([icon,label,target])=>{const btn=document.createElement("butto
 // Star earning uses the same server-verified ad flow.
 document.getElementById("withdrawStars").addEventListener("click",()=>{document.getElementById("starWithdrawStatus").textContent=!currentWallet?"Wallet unavailable. Open in Telegram.":Number(currentWallet.wallet_stars)>=25?"Minimum reached. Star payouts are not enabled yet.":"Minimum withdrawal: 25 Stars. Payouts are not enabled yet.";});
 document.getElementById("earnStar").addEventListener("click",()=>showCashNovaAd("earnStar","starStatus","stars-earning"));
+
+
+/* Wallet and activity dashboards */
+const dashboard=document.createElement("dialog");
+dashboard.id="cnDashboard";
+dashboard.innerHTML='<div class="cn-dash-head"><h2 id="cnDashTitle"></h2><button type="button" id="cnDashClose" aria-label="Close">✕</button></div><div id="cnDashBody"></div>';
+document.body.append(dashboard);
+const dashStyle=document.createElement("style");
+dashStyle.textContent=`
+#cnDashboard{box-sizing:border-box;width:min(94vw,480px);max-height:85vh;overflow:auto;border:1px solid #a78bfa;border-radius:22px;padding:20px;background:#21173b;color:#fff;box-shadow:0 20px 70px #0008}
+#cnDashboard::backdrop{background:#0009}
+.cn-dash-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#cnDashClose{border:0;border-radius:50%;background:#ffffff22;color:white;padding:9px 13px;cursor:pointer}
+.cn-dash-card{background:#ffffff10;border:1px solid #ffffff25;border-radius:16px;padding:16px;margin:12px 0}
+.cn-dash-card strong{display:block;font-size:26px;margin:6px 0}
+.cn-dash-card small{display:block;color:#ddd0f7;margin:8px 0}
+.cn-dash-card button{width:100%;border:0;border-radius:12px;padding:12px;background:#8855e8;color:white;font-weight:700;cursor:pointer}
+.cn-dash-event{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff25}
+.cn-dash-avatar{width:40px;height:40px;flex:none;border-radius:50%;background:#7544ce;display:grid;place-items:center;font-weight:bold}
+`;
+document.head.append(dashStyle);
+const dashBody=document.getElementById("cnDashBody");
+document.getElementById("cnDashClose").onclick=()=>dashboard.close();
+function openDashboard(title){document.getElementById("cnDashTitle").textContent=title;dashBody.replaceChildren();if(!dashboard.open)dashboard.showModal();}
+function walletDashboard(){
+ openDashboard("My Wallet");
+ const cards=[["⭐ Star Balance","wallet_stars","25 Stars","Withdraw Stars"],["💵 Dollar Balance","wallet_usd","$5.00","Withdraw Dollars"],["🇮🇳 INR Balance","wallet_inr","₹500","Withdraw INR"]];
+ cards.forEach(([label,key,min,action])=>{
+  const card=document.createElement("div");card.className="cn-dash-card";
+  const title=document.createElement("b");title.textContent=label;
+  const amount=document.createElement("strong");amount.dataset.walletKey=key;
+  const note=document.createElement("small");note.textContent="Minimum withdrawal: "+min;
+  const btn=document.createElement("button");btn.textContent=action;
+  const status=document.createElement("small");
+  btn.onclick=()=>{status.textContent="Payouts are not enabled yet. Minimum withdrawal: "+min+".";};
+  card.append(title,amount,note,btn,status);dashBody.append(card);
+ });
+ updateDashWallet();loadWallet().then(updateDashWallet);
+}
+function updateDashWallet(){
+ if(!dashboard.open||document.getElementById("cnDashTitle").textContent!=="My Wallet")return;
+ dashBody.querySelectorAll("[data-wallet-key]").forEach(el=>{
+  const k=el.dataset.walletKey,v=currentWallet?.[k];
+  el.textContent=v==null?"Unavailable":k==="wallet_stars"?String(v)+" Stars":(k==="wallet_usd"?"$":"₹")+Number(v).toFixed(2);
+ });
+}
+function activityDashboard(){
+ openDashboard("Live Activity");
+ const list=document.createElement("div");list.id="cnDashEvents";dashBody.append(list);
+ function render(){
+  list.replaceChildren();
+  if(!events.length){list.textContent="No verified activity yet";return;}
+  events.forEach(e=>{
+   const row=document.createElement("div");row.className="cn-dash-event";
+   const name=typeof e.name==="string"&&e.name.trim()?e.name:"CashNova user";
+   const avatar=document.createElement("span");avatar.className="cn-dash-avatar";avatar.textContent=name.charAt(0).toUpperCase();
+   const detail=document.createElement("div");
+   const title=document.createElement("b");title.textContent=name;
+   const msg=document.createElement("div");msg.textContent=e.kind==="withdrawal"?"Withdrawal completed":e.kind==="ad"?"Verified ad completed":"Star reward earned";
+   detail.append(title,msg);
+   const time=e.created_at||e.timestamp||e.event_time||e.at;
+   if(time){const d=new Date(time);if(!Number.isNaN(d.getTime())){const t=document.createElement("small");t.textContent=d.toLocaleString();detail.append(t);}}
+   row.append(avatar,detail);list.append(row);
+  });
+ }
+ render();refreshLiveActivity().then(render);
+}
+document.getElementById("homeWallet").addEventListener("click",e=>{e.stopImmediatePropagation();walletDashboard();},true);
+nav.querySelectorAll("button").forEach(b=>{
+ const label=b.querySelector("small")?.textContent;
+ if(label==="Activity")b.addEventListener("click",e=>{e.stopImmediatePropagation();activityDashboard();},true);
+ if(label==="Wallet")b.addEventListener("click",e=>{e.stopImmediatePropagation();walletDashboard();},true);
+});
+setInterval(updateDashWallet,30000);
