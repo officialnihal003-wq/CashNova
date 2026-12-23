@@ -221,6 +221,14 @@ app.post("/api/telegram/webhook", async (req, res) => {
   }
 });
 
+app.post("/api/live-activity", async (req,res) => {
+  if(!verifyInitData(req.body?.initData)) return res.status(401).json({ok:false});
+  try {
+    const events=await db("rpc/cashnova_live_activity",{method:"POST",body:"{}"});
+    res.set("Cache-Control","no-store").json({ok:true,events:Array.isArray(events)?events:[]});
+  } catch(e){res.status(503).json({ok:false});}
+});
+
 app.use(express.static(path.join(__dirname, "public")));
 
 const port = process.env.PORT || 3000;
