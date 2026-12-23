@@ -188,34 +188,33 @@ function showStarReward(){
 }
 
 
-/* Verified live activity carousel */
-const feed=document.createElement("section");
-feed.id="cashnovaLiveFeed";feed.className="cn-live";
-feed.innerHTML='<div class="cn-live-head"><strong>● Live Activity</strong><small>Real updates</small></div><div class="cn-live-event" role="status">No verified activity yet</div>';
-document.querySelector(".app header")?.after(feed);
-const eventBox=feed.querySelector(".cn-live-event");
-let events=[],idx=0;
+
+/* Live activity from verified server records only */
+const feed=document.createElement("section");feed.id="cashnovaLiveFeed";feed.className="cn-live";
+feed.innerHTML='<div class="cn-live-head"><strong>🟡 Live Activity</strong><small>Real-time updates</small></div><div class="cn-events" role="status"></div>';
+document.querySelector(".cn-actions").after(feed);
+const list=feed.querySelector(".cn-events");let events=[],offset=0;
 function paintActivity(){
- if(!events.length){eventBox.className="cn-live-event";eventBox.textContent="No verified activity yet";return;}
- const e=events[idx%events.length];idx=(idx+1)%events.length;
- const kind=e.kind==="withdrawal"?"withdrawal":e.kind==="ad"?"ad":"star";
- eventBox.className="cn-live-event cn-"+kind;
- const icon=document.createElement("span");icon.className="cn-event-icon";icon.textContent=kind==="withdrawal"?"✓":kind==="ad"?"▶":"★";
- const msg=document.createElement("span");
- const name=typeof e.name==="string"&&e.name.trim()&&!/^[-—*\s]+$/.test(e.name)?e.name:"CashNova user";
- msg.textContent=kind==="withdrawal"?name+" withdrew $"+Number(e.amount).toFixed(2)+" successfully":kind==="ad"?name+" completed a verified ad":name+" earned 1 CashNova Star";
- eventBox.replaceChildren(icon,msg);
+ list.replaceChildren();
+ if(!events.length){list.textContent="No verified activity yet";return;}
+ for(let i=0;i<Math.min(5,events.length);i++){
+  const e=events[(offset+i)%events.length],kind=e.kind==="withdrawal"?"withdrawal":e.kind==="ad"?"ad":"star";
+  const name=typeof e.name==="string"&&e.name.trim()&&!/^[-—*\s]+$/.test(e.name)?e.name:"CashNova user";
+  const item=document.createElement("div");item.className="cn-live-event cn-"+kind;
+  const icon=document.createElement("span");icon.className="cn-event-icon";icon.textContent=kind==="withdrawal"?"✓":kind==="ad"?"▶":"★";
+  const msg=document.createElement("span");msg.textContent=kind==="withdrawal"?name+" withdrew $"+Number(e.amount).toFixed(2)+" successfully":kind==="ad"?name+" completed a verified ad":name+" earned 1 CashNova Star";
+  item.append(icon,msg);list.append(item);
+ }
+ offset=(offset+1)%events.length;
 }
 async function refreshLiveActivity(){
  if(!tg?.initData)return;
- try{
- const response=await fetch("/api/live-activity",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
+ try{const response=await fetch("/api/live-activity",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
  const data=await response.json();if(!response.ok||!data.ok)throw Error();
  events=Array.isArray(data.events)?data.events:[];paintActivity();
- }catch(e){eventBox.textContent="Live activity unavailable";}
+ }catch(e){list.textContent="Live activity unavailable";}
 }
 refreshLiveActivity();setInterval(refreshLiveActivity,30000);
-
 document.getElementById("homeWatch").addEventListener("click",()=>{
  const b=document.querySelector('[aria-controls="usd-panel"]');
  if(b.getAttribute("aria-expanded")!=="true")b.click();
@@ -226,3 +225,14 @@ document.getElementById("homeWallet").addEventListener("click",()=>{
  if(b.getAttribute("aria-expanded")!=="true")b.click();
  document.getElementById("profile-panel").scrollIntoView({behavior:"smooth",block:"nearest"});
 });
+
+const nav=document.createElement("nav");nav.className="cn-nav";nav.setAttribute("aria-label","CashNova navigation");
+const navItems=[["⌂","Home",null],["★","Rewards","usd-panel"],["◷","Activity","cashnovaLiveFeed"],["▣","Wallet","profile-panel"],["⚙","Settings",null]];
+navItems.forEach(([icon,label,target])=>{const btn=document.createElement("button");btn.type="button";btn.innerHTML="<span>"+icon+"</span><small>"+label+"</small>";btn.addEventListener("click",()=>{
+ if(label==="Settings"){if(tg?.SettingsButton?.show){tg.SettingsButton.show();}else{alert("Settings are not available in this version.");}return;}
+ if(target==="usd-panel")document.getElementById("homeWatch").click();
+ else if(target==="profile-panel")document.getElementById("homeWallet").click();
+ else if(target)document.getElementById(target).scrollIntoView({behavior:"smooth"});
+ else window.scrollTo({top:0,behavior:"smooth"});
+ nav.querySelectorAll("button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
+ });nav.append(btn);});document.body.append(nav);nav.firstChild.classList.add("active");
