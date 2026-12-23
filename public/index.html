@@ -37,7 +37,19 @@
     </article>
     <article class="feature orange">
       <button class="feature-toggle" aria-expanded="false" aria-controls="promote-panel"><span class="ico">⌁</span><span class="feature-copy"><b>Promote Your Group</b><small>Submit a Telegram group for review</small></span><span class="chev">⌄</span></button>
-      <div class="panel" id="promote-panel" hidden><h3>Group promotion</h3><p class="panel-text">Submit your group link, category and short description. A moderator reviews it before it appears in CashNova.</p><button class="secondary" type="button" id="submitGroup">Submit group (demo)</button><p class="note" id="submitStatus">This starter does not yet save submissions.</p></div>
+      <div class="panel" id="promote-panel" hidden>
+        <h3>Submit your Telegram group</h3>
+        <p class="panel-text">Your submission will be saved as Pending and reviewed before it appears in CashNova.</p>
+        <div class="group-form" id="groupSubmitForm">
+          <label for="groupTitle">Group name</label><input id="groupTitle" maxlength="60" placeholder="Enter group or channel name" autocomplete="off">
+          <label for="groupLink">Telegram link</label><input id="groupLink" type="url" placeholder="https://t.me/yourgroup" inputmode="url" autocomplete="url">
+          <label for="groupCategory">Category</label><select id="groupCategory"><option value="community">Community</option><option value="education">Education</option><option value="earning">Earning</option><option value="technology">Technology</option><option value="entertainment">Entertainment</option><option value="other">Other</option></select>
+          <label for="groupDescription">Description (optional)</label><textarea id="groupDescription" maxlength="280" rows="3" placeholder="Tell users what your group is about"></textarea>
+          <button class="secondary" type="button" id="submitGroup">Submit for Review</button>
+          <p class="note" id="submitStatus" aria-live="polite">Up to 5 submissions per 24 hours.</p>
+          <div id="myGroupSubmissions" class="my-group-submissions"></div>
+        </div>
+      </div>
     </article>
     <article class="feature pink">
       <button class="feature-toggle" aria-expanded="false" aria-controls="profile-panel"><span class="ico">◉</span><span class="feature-copy"><b>My Wallet & Activity</b><small>Your rewards and withdrawal history</small></span><span class="chev">⌄</span></button>
