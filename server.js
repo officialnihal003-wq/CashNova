@@ -479,7 +479,10 @@ app.post("/api/telegram/webhook", async (req, res) => {
         chat_id: chatId,
         text: welcome,
         reply_markup: {
-          inline_keyboard: [[{ text: "🚀 Open CashNova", web_app: { url: appUrl } }]]
+          inline_keyboard: [
+            [{ text: "🚀 Open CashNova", web_app: { url: appUrl } }],
+            [{ text: "📢 Transactions & Updates", url: "https://t.me/CashNovaUpdates" }]
+          ]
         }
       });
     } catch (error) {
