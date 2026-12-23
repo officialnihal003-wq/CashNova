@@ -139,7 +139,7 @@ app.post("/api/groups/submit", async (req,res) => {
         parse_mode:"HTML",
         reply_markup:{inline_keyboard:[[
           {text:"🔎 Check Submitted Group",url:parsed.toString()},
-          {text:"🚀 Open CashNova",web_app:{url:APP_URL}}
+          {text:"🚀 Open CashNova",url:APP_URL}
         ]]}
       });
       channelNotified=true;
