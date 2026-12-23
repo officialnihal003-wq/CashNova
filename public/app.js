@@ -205,6 +205,9 @@ function renderLiveActivity(){
   if(e.kind==="withdrawal"){
     liveFeed.style.background="#dcfce7";liveText.style.color="#166534";
     liveText.textContent="✓ "+e.name+" withdrew $"+Number(e.amount).toFixed(2)+" successfully";
+  }else if(e.kind==="ad"){
+    liveFeed.style.background="#f3e8ff";liveText.style.color="#6b21a8";
+    liveText.textContent="✓ "+e.name+" completed a verified ad";
   }else{
     liveFeed.style.background="#f3e8ff";liveText.style.color="#6b21a8";
     liveText.textContent="⭐ "+e.name+" earned 1 CashNova Star";
