@@ -194,7 +194,7 @@ function showStarReward(){
 /* Live activity from verified server records only */
 const feed=document.createElement("section");feed.id="cashnovaLiveFeed";feed.className="cn-live";
 feed.innerHTML='<div class="cn-live-head"><strong>🟡 Live Activity</strong><small>Real-time updates</small></div><div class="cn-events" role="status"></div>';
-document.querySelector(".cn-actions").after(feed);
+feed.hidden=true; // Activity is shown only in its dedicated dashboard, never on Home.
 const list=feed.querySelector(".cn-events");let events=[],offset=0;
 function maskActivityName(value){
  const raw=String(value||"CashNova user").trim();
