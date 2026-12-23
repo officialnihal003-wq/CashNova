@@ -418,6 +418,17 @@ app.post("/api/live-activity", async (req,res) => {
   } catch(e){res.status(503).json({ok:false});}
 });
 
+// Owner analytics: uses the existing verified Telegram owner session.
+app.post("/api/admin/analytics", async (req,res) => {
+  const user=verifyInitData(req.body?.initData);
+  if(!user || !OWNER_TELEGRAM_ID || String(user.id)!==String(OWNER_TELEGRAM_ID))
+    return res.status(403).json({ok:false,error:"Owner access only"});
+  try {
+    const result=await db("rpc/cashnova_owner_analytics",{method:"POST",body:"{}"});
+    return res.set("Cache-Control","no-store").json({ok:true,analytics:result});
+  } catch(e){return res.status(503).json({ok:false,error:"Analytics unavailable"});}
+});
+
 app.use(express.static(path.join(__dirname, "public")));
 
 const port = process.env.PORT || 3000;
