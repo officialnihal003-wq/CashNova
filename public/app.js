@@ -103,6 +103,8 @@ async function loadWallet(){
     document.getElementById("walletInr").textContent="₹"+Number(w.wallet_inr).toFixed(2);
     document.getElementById("homeInr").textContent="₹"+Number(w.wallet_inr).toFixed(2);
     document.getElementById("walletStars").textContent=String(w.wallet_stars ?? 0)+" ⭐";
+    const starEarnBalance=document.getElementById("starEarnBalance");
+    if(starEarnBalance)starEarnBalance.textContent=String(w.wallet_stars ?? 0)+" ⭐";
   }catch(e){document.getElementById("balanceUsd").textContent="Unavailable";}
 }
 if(!tg?.initData){document.getElementById("telegramNotice").hidden=false;}
@@ -162,9 +164,18 @@ async function showCashNovaAd(buttonId,statusId,placement){
     const verified=await waitForServerAdStatus(ymid);
     if(verified.status==="valued"){
       lastVerifiedAdYmid=ymid;
+      const previousUsd=Number(currentWallet?.wallet_usd||0);
       await loadWallet();
-      showStarReward();
-      status.textContent="Ad verified. +1 CashNova Star credited.";
+      if(String(placement)==="stars-earning"){
+        showStarReward();
+        status.textContent="Ad verified. +1 CashNova Star credited.";
+      }else if(String(placement)==="usd-earning"){
+        const creditedUsd=Math.max(0,Number(currentWallet?.wallet_usd||0)-previousUsd);
+        showUsdReward(creditedUsd);
+        status.textContent="Ad verified. USD and INR reward credited. No Stars added.";
+      }else{
+        status.textContent="Ad verified successfully.";
+      }
       return "valued";
     }else if(verified.status==="non_valued"){
       status.textContent="Monetag marked this ad non-valued. No reward is due for this view.";
@@ -227,6 +238,19 @@ function showStarReward(){
   toast.id="starRewardToast";
   toast.setAttribute("role","status");
   toast.innerHTML='<span class="gold-star">★</span><span><b>+1 Star</b><small>Reward added to your wallet</small></span>';
+  document.body.appendChild(toast);
+  setTimeout(()=>toast.remove(),3500);
+}
+
+function showUsdReward(amount){
+  document.getElementById("starRewardToast")?.remove();
+  const toast=document.createElement("div");
+  toast.id="starRewardToast";
+  toast.className="usd-reward-toast";
+  toast.setAttribute("role","status");
+  const credited=Number(amount);
+  const label=Number.isFinite(credited)&&credited>0?"+$"+credited.toFixed(2):"USD Reward Added";
+  toast.innerHTML='<span class="gold-star usd-coin">$</span><span><b>'+label+'</b><small>Verified reward added to your USD wallet</small></span>';
   document.body.appendChild(toast);
   setTimeout(()=>toast.remove(),3500);
 }
