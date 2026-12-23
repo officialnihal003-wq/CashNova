@@ -359,11 +359,44 @@ function updateDashWallet(){
   el.textContent=v==null?"Unavailable":k==="wallet_stars"?String(v)+" Stars":(k==="wallet_usd"?"$":"₹")+Number(v).toFixed(2);
  });
 }
+async function loadAdminGroupQueue(container,card){
+ if(!tg?.initData){card.hidden=true;return;}
+ try{
+  const r=await fetch("/api/admin/groups/list",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
+  if(r.status===403||r.status===401){card.hidden=true;return;}
+  const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Review queue unavailable");
+  card.hidden=false;container.replaceChildren();
+  if(!d.groups?.length){container.textContent="No pending group submissions.";return;}
+  d.groups.forEach(group=>{
+   const item=document.createElement("div");item.className="cn-admin-group";
+   const title=document.createElement("b");title.textContent=group.title;
+   const category=document.createElement("small");category.textContent=String(group.category||"Other")+" · "+new Date(group.created_at).toLocaleDateString();
+   const description=document.createElement("p");description.textContent=group.description||"No description";
+   const link=document.createElement("a");link.href=group.telegram_link;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open Telegram group ↗";
+   const actions=document.createElement("div");actions.className="cn-admin-actions";
+   const approve=document.createElement("button");approve.textContent="✓ Approve";approve.className="cn-admin-approve";
+   const reject=document.createElement("button");reject.textContent="Reject";reject.className="cn-admin-reject";
+   const status=document.createElement("small");
+   async function review(decision,button){
+    approve.disabled=true;reject.disabled=true;status.textContent="Saving review…";
+    try{
+     const response=await fetch("/api/admin/groups/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,groupId:group.id,decision})});
+     const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"Review failed");
+     status.textContent=decision==="approved"?"Approved successfully.":"Rejected successfully.";
+     item.remove();
+     if(!container.children.length)container.textContent="No pending group submissions.";
+    }catch(e){status.textContent=String(e?.message||"Could not save review");approve.disabled=false;reject.disabled=false;}
+   }
+   approve.onclick=()=>review("approved",approve);reject.onclick=()=>review("rejected",reject);
+   actions.append(approve,reject);item.append(title,category,description,link,actions,status);container.append(item);
+  });
+ }catch(e){card.hidden=false;container.textContent=String(e?.message||"Review queue unavailable");}
+}
 function settingsDashboard(){
  openDashboard("Settings");const card=document.createElement("div");card.className="cn-dash-card";
  const themeTitle=document.createElement("b");themeTitle.textContent="App Color";
  const themeSelect=document.createElement("select");themeSelect.className="cn-settings-select";
- [["0","Sky Blue"],["1","Ocean Blue"],["2","Classic Blue"],["3","Aqua"],["4","Royal Blue"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;themeSelect.append(o);});
+ [["0","Sky Blue"],["1","Violet"],["2","Rose Pink"],["3","Teal"],["4","Amber"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;themeSelect.append(o);});
  themeSelect.value=String(themeIndex);themeSelect.addEventListener("change",()=>{themeIndex=Number(themeSelect.value);document.body.dataset.theme=String(themeIndex);try{localStorage.setItem("cashnova_theme",String(themeIndex));}catch(e){}});
  const note=document.createElement("small");note.textContent="Your selected color stays saved on this device.";
  const toggleLabel=document.createElement("label");toggleLabel.className="cn-settings-toggle";const toggle=document.createElement("input");toggle.type="checkbox";try{toggle.checked=localStorage.getItem("cashnova_feedback")!=="off";}catch(e){toggle.checked=true;}
@@ -373,6 +406,11 @@ function settingsDashboard(){
  refresh.onclick=async()=>{refresh.disabled=true;refresh.textContent="Refreshing…";await loadWallet();refresh.disabled=false;refresh.textContent="↻ Refresh Wallet";refreshStatus.textContent=currentWallet?"Wallet refreshed just now.":"Wallet unavailable. Open in Telegram.";};
  const help=document.createElement("button");help.textContent="Open CashNova Telegram Bot";help.onclick=()=>{if(tg?.openTelegramLink)tg.openTelegramLink("https://t.me/TheCashNovaBot");else window.open("https://t.me/TheCashNovaBot","_blank","noopener");};
  card.append(themeTitle,themeSelect,note,toggleLabel,refresh,refreshStatus,help);dashBody.append(card);
+ const adminCard=document.createElement("div");adminCard.className="cn-dash-card cn-admin-card";adminCard.hidden=true;
+ const adminTitle=document.createElement("b");adminTitle.textContent="Group Review · Owner";
+ const adminList=document.createElement("div");adminList.className="cn-admin-list";
+ const adminRefresh=document.createElement("button");adminRefresh.textContent="↻ Refresh Review Queue";adminRefresh.onclick=()=>loadAdminGroupQueue(adminList,adminCard);
+ adminCard.append(adminTitle,adminRefresh,adminList);dashBody.append(adminCard);loadAdminGroupQueue(adminList,adminCard);
 }
 function activityDashboard(){
  openDashboard("Live Activity");
