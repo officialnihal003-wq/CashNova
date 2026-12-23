@@ -57,6 +57,15 @@
       <div class="panel" id="profile-panel" hidden><h3>Your account</h3><div class="rate-row"><span>USD balance</span><b id="walletUsd">—</b></div><div class="rate-row"><span>Minimum USD withdrawal</span><b>$5.00</b></div><div class="rate-row"><span>Stars balance</span><b id="walletStars">—</b></div><div class="rate-row"><span>Minimum Stars withdrawal</span><b>25 Stars</b></div><button class="secondary" type="button" id="withdrawStars">Withdraw Stars</button><p class="note" id="starWithdrawStatus">Payouts not enabled yet.</p><div class="rate-row"><span>INR balance</span><b id="walletInr">—</b></div><div class="rate-row"><span>Minimum INR withdrawal</span><b>₹500</b></div><div class="rate-row"><span>Withdrawals</span><b>No records yet</b></div><button class="secondary" type="button" id="withdraw">Withdraw</button><p class="note" id="withdrawStatus">Minimum $5.00. Payouts not enabled yet.</p><p class="note">Personal balances must be loaded from a secure, authenticated backend.</p></div>
     </article>
   </main>
+
+  <button type="button" id="nihalAiLauncher" aria-label="Open Nihal AI Assistant">✦ Nihal AI</button>
+  <section id="nihalAiPanel" role="dialog" aria-modal="false" aria-labelledby="nihalAiTitle" hidden>
+    <div class="na-head"><div><b id="nihalAiTitle">✦ Nihal AI Assistant</b><small>CashNova help + general questions</small></div><button type="button" id="nihalAiClose" aria-label="Close Nihal AI">✕</button></div>
+    <div id="nihalAiMessages" aria-live="polite"><div class="na-message na-bot">Hi! Main Nihal AI hoon. CashNova, rewards, Stars, ads, Link Share, Promote Your Group ya kisi general topic ke baare mein poochhiye. 😊</div></div>
+    <form id="nihalAiForm"><textarea id="nihalAiInput" rows="2" maxlength="1200" placeholder="Ask Nihal AI anything..." required></textarea><button type="submit" id="nihalAiSend">Send ➤</button></form>
+    <small class="na-disclaimer">AI answers can make mistakes. Never share OTPs or passwords.</small>
+  </section>
+
   <footer>CashNova <span>•</span> Secure rewards experience</footer>
 </div>
 <script src="app.js"></script>
