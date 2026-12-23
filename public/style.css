@@ -197,3 +197,16 @@ body[data-theme="4"]{--accent:#d66a22;--accent2:#f5a342;--soft:#fff0d9;--edge:#f
 #cnDashboard .cn-admin-actions button{flex:1;margin-top:4px}
 #cnDashboard .cn-admin-actions .cn-admin-approve{background:linear-gradient(110deg,#15803d,#22c55e)}
 #cnDashboard .cn-admin-actions .cn-admin-reject{background:linear-gradient(110deg,#b91c1c,#ef4444)}
+
+/* Distinct colors for each verified Live Activity type */
+#cnDashboard #cnDashEvents{display:grid;gap:11px}
+#cnDashboard .cn-dash-event{display:flex;align-items:center;gap:11px;padding:13px;border:1.5px solid;border-radius:16px;min-height:76px;box-shadow:0 5px 15px #0002}
+#cnDashboard .cn-dash-event-details{display:grid;gap:5px;min-width:0;flex:1}
+#cnDashboard .cn-dash-event-details>b{font-size:13px;color:inherit}
+#cnDashboard .cn-dash-event-message{font-size:12px;font-weight:700}
+#cnDashboard .cn-dash-event-details small{font-size:10px;opacity:.8}
+#cnDashboard .cn-dash-event-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#ffffff25;font-size:19px;flex:none}
+#cnDashboard .cn-dash-avatar{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#ffffff25;border:1px solid currentColor;font-size:15px;font-weight:800;flex:none}
+#cnDashboard .cn-dash-ad{background:linear-gradient(120deg,#082f49,#075985);border-color:#38bdf8;color:#e0f2fe}
+#cnDashboard .cn-dash-withdrawal{background:linear-gradient(120deg,#064e3b,#15803d);border-color:#4ade80;color:#ecfdf5}
+#cnDashboard .cn-dash-star{background:linear-gradient(120deg,#713f12,#a16207);border-color:#facc15;color:#fffbeb}
