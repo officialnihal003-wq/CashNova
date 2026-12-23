@@ -235,7 +235,7 @@ async function refreshLiveActivity(){
  if(!tg?.initData)return;
  try{const response=await fetch("/api/live-activity",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
  const data=await response.json();if(!response.ok||!data.ok)throw Error();
- events=Array.isArray(data.events)?data.events:[];paintActivity();
+ events=Array.isArray(data.events)?data.events:[];paintActivity();if(typeof renderDashboardActivity==="function"&&dashboard.open&&document.getElementById("cnDashTitle").textContent==="Live Activity")renderDashboardActivity();
  }catch(e){list.textContent="Live activity unavailable";}
 }
 refreshLiveActivity();setInterval(refreshLiveActivity,30000);
@@ -313,7 +313,7 @@ function updateDashWallet(){
 function activityDashboard(){
  openDashboard("Live Activity");
  const list=document.createElement("div");list.id="cnDashEvents";dashBody.append(list);
- function render(){
+ window.renderDashboardActivity=function renderDashboardActivity(){
   list.replaceChildren();
   if(!events.length){list.textContent="No verified activity yet";return;}
   events.forEach(e=>{
@@ -329,7 +329,7 @@ function activityDashboard(){
    row.append(avatar,detail);list.append(row);
   });
  }
- render();refreshLiveActivity().then(render);
+ window.renderDashboardActivity();refreshLiveActivity();
 }
 document.getElementById("homeWallet").addEventListener("click",e=>{e.stopImmediatePropagation();walletDashboard();},true);
 nav.querySelectorAll("button").forEach(b=>{
