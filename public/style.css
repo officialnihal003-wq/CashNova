@@ -155,3 +155,26 @@ body{background:radial-gradient(ellipse at top right,#8b00d4,#30075f 45%,#16052e
 .feature.orange .secondary{background:linear-gradient(110deg,#d66a22,#f5a342)!important;color:#fff!important}
 .feature.pink .secondary{background:linear-gradient(110deg,#d94687,#f47eae)!important;color:#fff!important}
 .link-open{background:linear-gradient(110deg,#16a34a,#22c55e)!important;box-shadow:0 5px 14px #16a34a35!important}
+
+
+/* Functional group submission, wallet history and settings */
+.group-form{display:grid;gap:7px;margin-top:12px}
+.group-form label{font-size:11px;font-weight:700;color:#385875;margin-top:5px}
+.group-form input,.group-form select,.group-form textarea,.cn-settings-select{width:100%;min-height:44px;border:1px solid #c8e2f5;border-radius:12px;padding:11px 12px;background:#fff;color:#173b5e;font:500 12px Poppins,system-ui;outline:none}
+.group-form textarea{resize:vertical;min-height:78px}
+.group-form input:focus,.group-form select:focus,.group-form textarea:focus,.cn-settings-select:focus{border-color:#168fe5;box-shadow:0 0 0 3px #168fe522}
+.group-form #submitGroup{background:linear-gradient(110deg,#16a34a,#22c55e)!important;color:white!important;min-height:46px}
+.my-group-submissions{display:grid;gap:8px;margin-top:12px;font-size:11px;color:#35516b}
+.my-group-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #cce8f8;border-radius:10px;background:#f2faff}
+.my-group-row small{color:#a66a00;font-weight:700}
+.cn-history-list{display:grid;gap:8px;margin-top:12px}
+.cn-history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border-radius:11px;background:#ffffff12;border:1px solid #ffffff20}
+.cn-history-row>div{min-width:0;display:grid;gap:4px}
+.cn-history-row b{font-size:12px}
+.cn-history-row small{font-size:10px;color:#ddd0f7}
+.cn-history-row strong{font-size:13px;white-space:nowrap;color:#a7f3d0}
+.cn-settings-select{margin:12px 0 6px}
+.cn-settings-toggle{display:flex;align-items:center;gap:10px;margin:14px 0;padding:12px;border-radius:12px;background:#ffffff12;font-size:12px}
+.cn-settings-toggle input{width:18px;height:18px;accent-color:#22c55e}
+#cnDashboard .cn-dash-card button{margin-top:10px;background:linear-gradient(110deg,#168fe5,#39b7f5)}
+#cnDashboard .cn-dash-card button:disabled{opacity:.55;cursor:wait}
