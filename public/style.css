@@ -143,3 +143,15 @@ body{background:radial-gradient(ellipse at top right,#8b00d4,#30075f 45%,#16052e
 #cnDashboard .cn-dash-event{border-bottom:0}
 #cnDashboard .cn-dash-event .cn-event-details b{display:block}
 @media(max-width:380px){.cn-live-event{gap:6px;padding:8px}.cn-event-avatar{width:38px;min-width:38px;height:38px}.cn-event-icon{width:27px;min-width:27px;height:27px}}
+
+
+/* Restore original CashNova branding and give buttons clear, matching colors */
+.mark{background:linear-gradient(145deg,#53c5ff,#197bdc)!important;color:#fff!important;font-size:23px!important;box-shadow:0 8px 18px #329ce544!important}
+.brand p{color:#7890a8!important}
+.cn-actions button,.cn-actions button+button{background:linear-gradient(135deg,#16a34a,#22c55e)!important;color:#fff!important;border:1px solid #86efac!important;box-shadow:0 5px 14px #16a34a35!important}
+.feature.blue .secondary{background:linear-gradient(110deg,#168fe5,#39b7f5)!important;color:#fff!important}
+.feature.violet .secondary{background:linear-gradient(110deg,#7540d4,#ad56e8)!important;color:#fff!important}
+.feature.teal .secondary{background:linear-gradient(110deg,#138f8a,#24b99b)!important;color:#fff!important}
+.feature.orange .secondary{background:linear-gradient(110deg,#d66a22,#f5a342)!important;color:#fff!important}
+.feature.pink .secondary{background:linear-gradient(110deg,#d94687,#f47eae)!important;color:#fff!important}
+.link-open{background:linear-gradient(110deg,#16a34a,#22c55e)!important;box-shadow:0 5px 14px #16a34a35!important}
