@@ -47,12 +47,28 @@ async function refreshMyGroups(){
 document.getElementById("submitGroup").addEventListener("click",async()=>{
  const button=document.getElementById("submitGroup"),status=document.getElementById("submitStatus");
  if(!tg?.initData){status.textContent="Open CashNova from the official Telegram bot to submit a group.";return;}
- const payload={initData:tg.initData,title:document.getElementById("groupTitle").value,telegramLink:document.getElementById("groupLink").value,category:document.getElementById("groupCategory").value,description:document.getElementById("groupDescription").value};
- button.disabled=true;status.textContent="Submitting securely…";
+ const title=document.getElementById("groupTitle").value.trim();
+ const telegramLink=document.getElementById("groupLink").value.trim();
+ const category=document.getElementById("groupCategory").value;
+ const description=document.getElementById("groupDescription").value.trim();
+ if(title.length<3||!telegramLink){status.textContent="Enter your group name and public Telegram link first.";return;}
+ button.disabled=true;lastVerifiedAdYmid="";
  try{
+  status.textContent="First, watch the promotion ad. Your group will submit only after Monetag verifies it.";
+  const adResult=await showCashNovaAd("submitGroup","submitStatus","promote-group");
+  if(adResult!=="valued"||!lastVerifiedAdYmid){
+    if(adResult==="pending")status.textContent="Ad verification is still pending. Please wait and try again shortly.";
+    return;
+  }
+  status.textContent="Ad verified. Submitting your group…";
+  const payload={initData:tg.initData,title,telegramLink,category,description,adYmid:lastVerifiedAdYmid};
   const r=await fetch("/api/groups/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
   const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Submission failed");
-  status.textContent="✓ Group submitted successfully. It is now Pending review.";
+  status.textContent=d.channelNotified
+    ?"✓ Submission successful! Your post is sent to CashNova Updates. Status: Pending review."
+    :"✓ Submission saved! Channel alert could not be sent. Please contact CashNova support.";
+  const check=document.getElementById("checkPromotion");
+  if(check){check.href=d.submission?.telegram_link||telegramLink;check.hidden=false;}
   document.getElementById("groupTitle").value="";document.getElementById("groupLink").value="";document.getElementById("groupDescription").value="";
   await refreshMyGroups();
  }catch(e){status.textContent=String(e?.message||"Could not submit group. Please try again.");}
@@ -94,6 +110,7 @@ loadWallet();
 setInterval(loadWallet,30000);
 
 let adBusy=false;
+let lastVerifiedAdYmid="";
 const adZone="12545119";
 async function waitForAdSdk(){
   for(let i=0;i<40;i++){
@@ -144,6 +161,7 @@ async function showCashNovaAd(buttonId,statusId,placement){
     status.textContent="Ad finished. Checking Monetag's server confirmation…";
     const verified=await waitForServerAdStatus(ymid);
     if(verified.status==="valued"){
+      lastVerifiedAdYmid=ymid;
       await loadWallet();
       showStarReward();
       status.textContent="Ad verified. +1 CashNova Star credited.";
