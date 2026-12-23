@@ -1,6 +1,7 @@
 const express = require("express");
 const path = require("path");
 const crypto = require("crypto");
+const { startCashNovaNotifications } = require("./cashnova-telegram-notifications");
 
 const app = express();
 app.set("trust proxy", 1);
@@ -512,6 +513,10 @@ app.use(express.static(path.join(__dirname, "public")));
 const port = process.env.PORT || 3000;
 app.listen(port, "0.0.0.0", async () => {
   console.log(`CashNova running on ${port}`);
+  if (BOT_TOKEN && SUPABASE_URL && SUPABASE_KEY) {
+    startCashNovaNotifications({ db, telegram });
+    console.log("CashNova Telegram earning notification worker started");
+  }
   if (!BOT_TOKEN) {
     console.error("Telegram bot is not connected: TELEGRAM_BOT_TOKEN missing");
     return;
