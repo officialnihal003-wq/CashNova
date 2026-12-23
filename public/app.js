@@ -421,7 +421,7 @@ async function ownerAnalytics(){
    if(!r.ok){card.remove();clearInterval(timer);return;}
    const {analytics:a}=await r.json();if(!a)throw Error("Unavailable");
    content.replaceChildren();
-   const rows=[["Total users",a.users],["New users today",a.new_today],["Verified ads",a.verified_ads],["Ads today",a.ads_today],["Ad viewers",a.ad_users],["Star Ads",a.ads_by_placement?.["stars-earning"]||0],["Dollar Ads",a.ads_by_placement?.["usd-earning"]||0],["Paid withdrawals",a.withdrawals],["Group submissions",a.groups]];
+   const rows=[["App opens (tracked)",a.opens],["Unique app openers",a.unique_openers],["App opens today",a.opens_today],["Active openers today",a.active_today],["Total users",a.users],["New users today",a.new_today],["Verified ads",a.verified_ads],["Ads today",a.ads_today],["Ad viewers",a.ad_users],["Star Ads",a.ads_by_placement?.["stars-earning"]||0],["Dollar Ads",a.ads_by_placement?.["usd-earning"]||0],["Paid withdrawals",a.withdrawals],["Group submissions",a.groups]];
    for(const [k,v] of Object.entries(a.revenue||{}))rows.push(["Reported ad revenue "+k,v]);
    for(const [k,v] of Object.entries(a.rewards||{}))rows.push(["Approved/paid rewards "+k,v]);
    for(const [k,v] of rows){const line=document.createElement("p");line.textContent=k+": "+v;content.append(line);}
@@ -485,3 +485,6 @@ setInterval(updateDashWallet,30000);
 
 
 
+
+// Count one authenticated app open per page launch.
+if(tg?.initData){fetch("/api/telegram/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})}).catch(()=>{});}
