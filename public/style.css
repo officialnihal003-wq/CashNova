@@ -237,3 +237,13 @@ body[data-theme="4"]{--accent:#d66a22;--accent2:#f5a342;--soft:#fff0d9;--edge:#f
 #starRewardToast.usd-reward-toast{background:linear-gradient(135deg,#073d2a,#071c15);border-color:#35d49a;color:#e5fff4}
 #starRewardToast.usd-reward-toast small{color:#9af0c9}
 #starRewardToast .usd-coin{color:#eafff4;background:linear-gradient(145deg,#7bf0bc,#15965f 58%,#075b3a);border-color:#71e6b4;box-shadow:inset 0 0 0 2px #13764e,0 0 18px #21d18a88;text-shadow:0 2px 2px #075b3a}
+
+
+/* Telegram Star Earn and referral invite card */
+.star-feature .feature-copy b{letter-spacing:.1px}
+.referral-feature{border-left:5px solid #16a36a!important;background:linear-gradient(135deg,#effff6,#e4f8ed)!important}
+.referral-heading{display:flex;align-items:center;gap:12px;padding:16px 18px}
+.referral-heading .ico{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#a7f3d0,#34d399);color:#065f46;font-size:25px;font-weight:800}
+.referral-panel{display:block;padding:0 18px 18px}
+.referral-panel .secondary{background:linear-gradient(110deg,#087a4b,#18ad6a)!important;color:#fff!important}
+.referral-panel .rate-row{margin-top:10px}
