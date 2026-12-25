@@ -17,6 +17,7 @@ async function telegram(method, body) {
   if (!API) throw new Error("TELEGRAM_BOT_TOKEN is not configured");
   const response = await fetch(`${API}/${method}`, {
     method: "POST",
+    signal: AbortSignal.timeout(10000),
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body)
   });
@@ -58,7 +59,7 @@ const SUPABASE_KEY = process.env.SUPABASE_SECRET_KEY;
 async function db(path, options={}) {
   if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error("Database not configured");
   const response = await fetch((SUPABASE_URL.endsWith("/") ? SUPABASE_URL.slice(0,-1) : SUPABASE_URL) + "/rest/v1/" + path, {
-    ...options, headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", ...(options.headers || {}) }
+    ...options, signal: options.signal || AbortSignal.timeout(15000), headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", ...(options.headers || {}) }
   });
   if (!response.ok) throw new Error("Database request failed (" + response.status + ")");
   const body = await response.text();
